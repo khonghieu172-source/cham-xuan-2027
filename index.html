@@ -89,6 +89,27 @@ input, select, textarea {
   background: rgba(68, 5, 10, 0.34);
   border: 1px solid rgba(255, 195, 45, 0.35);
 }
+.flash-sale-banner {
+  background: linear-gradient(135deg, rgba(130, 10, 20, 0.85) 0%, rgba(75, 4, 10, 0.92) 100%);
+  border: 1.5px solid #ffb703;
+  box-shadow: 0 6px 22px rgba(255, 183, 3, 0.25), inset 0 0 18px rgba(255, 183, 3, 0.12);
+}
+.diag-strike {
+  position: relative;
+  display: inline-block;
+  color: rgba(254, 243, 199, 0.55);
+}
+.diag-strike::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: 50%;
+  height: 1.5px;
+  background: rgba(254, 243, 199, 0.85);
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
 .btn-gold-modern {
   background: linear-gradient(135deg, #ffd166 0%, #ffb703 50%, #fb8500 100%);
   color: #4a1c04;
@@ -119,6 +140,37 @@ input, select, textarea {
 }
 .animate-popup {
   animation: fastPopup 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.2) forwards;
+}
+@keyframes wateringTilt {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-18px, -12px) rotate(-32deg); }
+  75% { transform: translate(-18px, -12px) rotate(-36deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+.watering-can-anim {
+  animation: wateringTilt 1.6s ease-in-out forwards;
+}
+@keyframes waterDropFall {
+  0% { opacity: 0; transform: translateY(0) scale(0.7); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(65px) scale(1.1); }
+}
+.water-drop {
+  animation: waterDropFall 0.65s ease-in infinite;
+}
+@keyframes budPopIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.bud-pop {
+  animation: budPopIn 0.45s ease-out forwards;
+}
+@keyframes blossomGentleSway {
+  0%, 100% { opacity: 0.96; }
+  50% { opacity: 1; }
+}
+.blossom-sway {
+  animation: blossomGentleSway 3s ease-in-out infinite;
 }
 ::-webkit-scrollbar {
   width: 4px;
@@ -180,7 +232,7 @@ input, select, textarea {
         </div>
         <div>
           <label class="block text-xs font-semibold text-amber-100 mb-1.5"><i class="fa-solid fa-phone text-tetGold mr-1"></i> Số Điện Thoại:</label>
-          <input type="tel" id="regPhone" required placeholder="Nhập 9 hoặc 10 chữ số SĐT..." class="w-full bg-red-950/45 border border-tetGold/40 rounded-xl px-4 py-3 text-white placeholder-amber-200/45 focus:outline-none focus:border-tetGold focus:ring-1 focus:ring-tetGold transition">
+          <input type="tel" id="regPhone" required placeholder="Nhập SĐT của bạn..." class="w-full bg-red-950/45 border border-tetGold/40 rounded-xl px-4 py-3 text-white placeholder-amber-200/45 focus:outline-none focus:border-tetGold focus:ring-1 focus:ring-tetGold transition">
         </div>
         <button type="submit" id="btnRegSubmit" class="w-full py-3.5 btn-gold-modern rounded-xl text-sm tracking-wide mt-2">
           <i class="fa-solid fa-user-plus mr-1.5"></i> Đăng ký ngay
@@ -290,7 +342,7 @@ input, select, textarea {
 
         <div class="w-full tet-card rounded-2xl p-4 mb-5 text-xs text-amber-100">
           <div class="font-heading font-bold text-tetGold mb-2.5 text-sm flex items-center gap-1.5">
-            <i class="fa-solid fa-list-check"></i> Công thức gói <span class="num-clean">1</span> Bánh Chưng:
+            <i class="fa-solid fa-list-check"></i> Công thức gói 1 Bánh Chưng:
           </div>
           <div class="grid grid-cols-2 gap-y-1.5 gap-x-3 text-amber-100/90 pl-1">
             <div class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-tetGold"></span> <span class="num-clean font-semibold text-white">4</span> Lá dong</div>
@@ -351,7 +403,7 @@ input, select, textarea {
               </select>
             </div>
             <button onclick="createTradeOffer()" class="w-full py-3 btn-gold-modern rounded-xl text-xs tracking-wide mt-1">
-              Tạo mã trao đổi (Hiển thị <span class="num-clean">24h</span>)
+              Tạo mã trao đổi
             </button>
           </div>
         </div>
@@ -380,7 +432,25 @@ input, select, textarea {
       <!-- TAB 4: ĐỔI THƯỞNG & LƯỢT CHƠI -->
       <div id="page4" class="tab-page hidden flex flex-col items-center">
         <h2 class="font-charm text-3xl font-bold text-tetGold mb-2.5 drop-shadow">Đổi Thưởng & Lượt Chơi</h2>
-        <p class="text-xs text-amber-100/90 mb-5 text-center italic">Dùng nguyên liệu và bánh chưng để đổi lượt chơi hoặc quà giá trị</p>
+        <p class="text-xs text-amber-100/90 mb-4 text-center italic">Dùng nguyên liệu và bánh chưng để đổi lượt chơi hoặc quà giá trị</p>
+
+        <!-- KHUNG FLASH SALE (Chỉ hiển thị trong vòng 5 ngày trước khi bắt đầu cho đến khi kết thúc) -->
+        <div id="flashSaleBox" class="hidden w-full flash-sale-banner rounded-2xl p-4 mb-4 text-center relative overflow-hidden">
+          <div class="flex items-center justify-center gap-1.5 text-base font-heading font-extrabold text-tetGold tracking-wider uppercase drop-shadow">
+            <i class="fa-solid fa-bolt text-amber-300 animate-pulse"></i>
+            <span>FLASH SALE</span>
+            <i class="fa-solid fa-bolt text-amber-300 animate-pulse"></i>
+          </div>
+          <div id="flashSaleScheduleText" class="text-xs font-bold text-amber-100 mt-1 num-clean">
+            01:00 - 02:00 ngày 04/12/2026
+          </div>
+          <div id="flashSaleStatusLabel" class="text-[11px] text-amber-200/90 mt-2 font-semibold">
+            Bắt đầu sau:
+          </div>
+          <div id="flashSaleCountdown" class="num-clean font-bold text-sm text-white bg-red-950/75 border border-tetGold/45 rounded-xl py-1.5 px-3 mt-1 inline-block shadow-inner">
+            0 ngày 0 giờ 0 phút 0 giây
+          </div>
+        </div>
         
         <div class="w-full space-y-3">
           <div class="tet-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
@@ -389,6 +459,14 @@ input, select, textarea {
               <div class="text-xs text-amber-100/90 mt-0.5">Cần: <span class="num-clean">5 Lá dong</span></div>
             </div>
             <button onclick="redeemReward('spin_laDong')" class="px-4 py-2 btn-gold-modern rounded-xl text-xs whitespace-nowrap">Đổi</button>
+          </div>
+
+          <div class="tet-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-heading font-bold text-tetGold"><span class="num-clean">2</span> Lượt lắc quẻ <span class="text-[10px] text-emerald-300 font-sans font-normal">(Không giới hạn)</span></div>
+              <div class="text-xs text-amber-100/90 mt-0.5">Cần: <span class="num-clean">5 Hạt tiêu</span></div>
+            </div>
+            <button onclick="redeemReward('spin_hatTieu')" class="px-4 py-2 btn-gold-modern rounded-xl text-xs whitespace-nowrap">Đổi</button>
           </div>
 
           <div class="tet-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
@@ -409,64 +487,301 @@ input, select, textarea {
 
           <div class="tet-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
             <div>
-              <div class="text-sm font-heading font-bold text-tetGold">Tiền mặt <span class="num-clean">999đ</span></div>
-              <div class="text-xs text-amber-100/90 mt-0.5">Cần: <span class="num-clean">10</span> Bánh chưng | Còn lại: <b id="stock_cash_999" class="num-clean text-tetGold">20</b><span class="num-clean">/20 (2/TK)</span></div>
+              <div class="text-sm font-heading font-bold text-tetGold flex items-center gap-1.5 flex-wrap">
+                <span>Tiền mặt <span class="num-clean">999đ</span></span>
+                <span id="saleBadge_cash_999" class="hidden text-[10px] bg-amber-400 text-red-950 font-sans font-extrabold px-1.5 py-0.5 rounded uppercase">Flash Sale (Còn <span id="saleStock_cash_999">5</span>)</span>
+              </div>
+              <div class="text-xs text-amber-100/90 mt-0.5">Cần: <span id="req_cash_999" class="num-clean">10</span> Bánh chưng | Còn lại: <b id="stock_cash_999" class="num-clean text-tetGold">20</b><span class="num-clean">/20 (2/TK)</span></div>
             </div>
             <button onclick="redeemReward('cash_999')" class="px-3.5 py-2 btn-gold-modern rounded-xl text-xs whitespace-nowrap">Đổi quà</button>
           </div>
 
           <div class="tet-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
             <div>
-              <div class="text-sm font-heading font-bold text-tetGold">Tiền mặt <span class="num-clean">2.027đ</span></div>
-              <div class="text-xs text-amber-100/90 mt-0.5">Cần: <span class="num-clean">20</span> Bánh chưng | Còn lại: <b id="stock_cash_2027" class="num-clean text-tetGold">10</b><span class="num-clean">/10 (1/TK)</span></div>
+              <div class="text-sm font-heading font-bold text-tetGold flex items-center gap-1.5 flex-wrap">
+                <span>Tiền mặt <span class="num-clean">2.027đ</span></span>
+                <span id="saleBadge_cash_2027" class="hidden text-[10px] bg-amber-400 text-red-950 font-sans font-extrabold px-1.5 py-0.5 rounded uppercase">Flash Sale (Còn <span id="saleStock_cash_2027">2</span>)</span>
+              </div>
+              <div class="text-xs text-amber-100/90 mt-0.5">Cần: <span id="req_cash_2027" class="num-clean">20</span> Bánh chưng | Còn lại: <b id="stock_cash_2027" class="num-clean text-tetGold">10</b><span class="num-clean">/10 (1/TK)</span></div>
             </div>
             <button onclick="redeemReward('cash_2027')" class="px-3.5 py-2 btn-gold-modern rounded-xl text-xs whitespace-nowrap">Đổi quà</button>
           </div>
 
           <div class="tet-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
             <div>
-              <div class="text-sm font-heading font-bold text-tetGold">Tiền mặt <span class="num-clean">5.000đ</span></div>
-              <div class="text-xs text-amber-100/90 mt-0.5">Cần: <span class="num-clean">30</span> Bánh chưng | Còn lại: <b id="stock_cash_5000" class="num-clean text-tetGold">5</b><span class="num-clean">/5 (1/TK)</span></div>
+              <div class="text-sm font-heading font-bold text-tetGold flex items-center gap-1.5 flex-wrap">
+                <span>Tiền mặt <span class="num-clean">5.000đ</span></span>
+                <span id="saleBadge_cash_5000" class="hidden text-[10px] bg-amber-400 text-red-950 font-sans font-extrabold px-1.5 py-0.5 rounded uppercase">Flash Sale (Còn <span id="saleStock_cash_5000">1</span>)</span>
+              </div>
+              <div class="text-xs text-amber-100/90 mt-0.5">Cần: <span id="req_cash_5000" class="num-clean">30</span> Bánh chưng | Còn lại: <b id="stock_cash_5000" class="num-clean text-tetGold">5</b><span class="num-clean">/2 (1/TK)</span></div>
             </div>
             <button onclick="redeemReward('cash_5000')" class="px-3.5 py-2 btn-gold-modern rounded-xl text-xs whitespace-nowrap">Đổi quà</button>
           </div>
 
           <div class="tet-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
             <div>
-              <div class="text-sm font-heading font-bold text-tetGold">Tiền mặt <span class="num-clean">10.000đ</span></div>
-              <div class="text-xs text-amber-100/90 mt-0.5">Cần: <span class="num-clean">50</span> Bánh chưng | Còn lại: <b id="stock_cash_10000" class="num-clean text-tetGold">1</b><span class="num-clean">/1 (1/TK)</span></div>
+              <div class="text-sm font-heading font-bold text-tetGold flex items-center gap-1.5 flex-wrap">
+                <span>Tiền mặt <span class="num-clean">10.000đ</span></span>
+                <span id="saleBadge_cash_10000" class="hidden text-[10px] bg-amber-400 text-red-950 font-sans font-extrabold px-1.5 py-0.5 rounded uppercase">Flash Sale (Còn <span id="saleStock_cash_10000">1</span>)</span>
+              </div>
+              <div class="text-xs text-amber-100/90 mt-0.5">Cần: <span id="req_cash_10000" class="num-clean">50</span> Bánh chưng | Còn lại: <b id="stock_cash_10000" class="num-clean text-tetGold">1</b><span class="num-clean">/1 (1/TK)</span></div>
             </div>
             <button onclick="redeemReward('cash_10000')" class="px-3.5 py-2 btn-gold-modern rounded-xl text-xs whitespace-nowrap">Đổi quà</button>
           </div>
 
           <div class="tet-card rounded-2xl p-3.5 flex items-center justify-between gap-2">
             <div>
-              <div class="text-sm font-heading font-bold text-tetGold">Lịch Tết <span class="num-clean">2027</span> Cao Cấp</div>
-              <div class="text-xs text-amber-100/90 mt-0.5">Cần: <span class="num-clean">70</span> Bánh chưng | Còn lại: <b id="stock_gift_lich" class="num-clean text-tetGold">1</b><span class="num-clean">/1 (1/TK)</span></div>
+              <div class="text-sm font-heading font-bold text-tetGold flex items-center gap-1.5 flex-wrap">
+                <span>Lịch Tết <span class="num-clean">2027</span> Cao Cấp</span>
+                <span id="saleBadge_gift_lich" class="hidden text-[10px] bg-amber-400 text-red-950 font-sans font-extrabold px-1.5 py-0.5 rounded uppercase">Flash Sale (Còn <span id="saleStock_gift_lich">1</span>)</span>
+              </div>
+              <div class="text-xs text-amber-100/90 mt-0.5">Cần: <span id="req_gift_lich" class="num-clean">70</span> Bánh chưng | Còn lại: <b id="stock_gift_lich" class="num-clean text-tetGold">1</b><span class="num-clean">/1 (1/TK)</span></div>
             </div>
             <button onclick="redeemReward('gift_lich')" class="px-3.5 py-2 btn-gold-modern rounded-xl text-xs whitespace-nowrap">Đổi quà</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: CHĂM ĐÀO ĐÓN TẾT -->
+      <div id="page5" class="tab-page hidden flex flex-col items-center">
+        <h2 class="font-charm text-3xl font-bold text-tetGold mb-2 drop-shadow">Chăm Đào Đón Tết</h2>
+        <p class="text-xs text-amber-100/90 mb-4 text-center italic">Tưới nước mỗi ngày ươm nụ thắm, đón lộc xuân sang 2027</p>
+
+        <!-- Banner trạng thái thời gian chăm đào / nở hoa -->
+        <div id="peachTimeBanner" class="w-full tet-card rounded-2xl p-3.5 mb-4 text-center">
+          <div id="peachStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-tetGold bg-red-950/70 border border-tetGold/40 px-3 py-1 rounded-full mb-1.5">
+            <i class="fa-solid fa-seedling"></i> <span>Đang chăm sóc nụ hoa</span>
+          </div>
+          <div id="peachCountdownLabel" class="text-[11px] text-amber-200/90">Hoa đào sẽ bung nở rực rỡ sau:</div>
+          <div id="peachCountdownTimer" class="num-clean font-bold text-sm text-white mt-0.5">Đang tính thời gian...</div>
+        </div>
+
+        <!-- Khung hiển thị cây đào bonsai chậu sứ -->
+        <div class="w-full tet-card rounded-3xl p-4 mb-4 relative overflow-hidden flex flex-col items-center">
+          <!-- Thống kê số nụ & trạng thái tưới -->
+          <div class="w-full flex items-center justify-between text-xs mb-2 z-10">
+            <div class="bg-red-950/65 border border-tetGold/40 px-3 py-1.5 rounded-full flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-pink-400 inline-block shadow-[0_0_8px_#f472b6]"></span>
+              <span class="text-amber-100">Số nụ hoa:</span>
+              <b id="peachBudsCount" class="num-clean text-tetGold text-sm">0</b><span class="num-clean text-amber-200/70">/70</span>
+            </div>
+            <div id="peachDailyWaterTag" class="bg-emerald-950/70 border border-emerald-400/40 text-emerald-300 px-3 py-1.5 rounded-full font-semibold text-[11px]">
+              Hôm nay: Chưa tưới
+            </div>
+          </div>
+
+          <!-- Đồ họa SVG Cây Đào Bonsai & Chậu Sứ Cổ Điển -->
+          <div class="relative w-full max-w-[310px] h-[275px] flex items-center justify-center my-1 select-none">
+            <!-- Hiệu ứng bình tưới nước khi bấm tưới -->
+            <div id="wateringCanOverlay" class="hidden absolute top-3 right-5 z-20 pointer-events-none">
+              <svg width="76" height="64" viewBox="0 0 80 70" fill="none">
+                <defs>
+                  <linearGradient id="canGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#ffd166"/>
+                    <stop offset="55%" stop-color="#ffb703"/>
+                    <stop offset="100%" stop-color="#fb8500"/>
+                  </linearGradient>
+                </defs>
+                <!-- Tay cầm -->
+                <path d="M52 20 C68 18, 72 42, 54 46" stroke="#d97706" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+                <!-- Vòi tưới -->
+                <path d="M30 34 L10 22 L7 26 L28 42 Z" fill="url(#canGrad)" stroke="#92400e" stroke-width="1.5"/>
+                <ellipse cx="8" cy="24" rx="2.5" ry="5" transform="rotate(-30 8 24)" fill="#fde68a" stroke="#92400e" stroke-width="1.2"/>
+                <!-- Thân bình -->
+                <rect x="26" y="22" width="30" height="32" rx="7" fill="url(#canGrad)" stroke="#92400e" stroke-width="1.5"/>
+                <ellipse cx="41" cy="22" rx="12" ry="3.5" fill="#92400e"/>
+              </svg>
+              <!-- Các giọt nước rơi -->
+              <div class="absolute left-0 top-7 flex gap-2">
+                <span class="water-drop w-2 h-3 rounded-full bg-sky-300 shadow-[0_0_6px_#7dd3fc] inline-block" style="animation-delay: 0s;"></span>
+                <span class="water-drop w-1.5 h-2.5 rounded-full bg-cyan-200 shadow-[0_0_6px_#a5f3fc] inline-block" style="animation-delay: 0.22s;"></span>
+                <span class="water-drop w-2 h-3 rounded-full bg-sky-300 shadow-[0_0_6px_#7dd3fc] inline-block" style="animation-delay: 0.42s;"></span>
+              </div>
+            </div>
+
+            <svg id="peachBonsaiSvg" viewBox="0 0 320 290" class="w-full h-full drop-shadow-[0_10px_18px_rgba(35,3,6,0.55)]">
+              <defs>
+                <!-- Ánh hào quang nền sau cây -->
+                <radialGradient id="peachHalo" cx="50%" cy="42%" r="46%">
+                  <stop offset="0%" stop-color="#ffd166" stop-opacity="0.28"/>
+                  <stop offset="65%" stop-color="#ff758f" stop-opacity="0.08"/>
+                  <stop offset="100%" stop-color="#ff758f" stop-opacity="0"/>
+                </radialGradient>
+                <!-- Vân gỗ thân đào bonsai cổ thụ -->
+                <linearGradient id="barkMain" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#5c3a21"/>
+                  <stop offset="45%" stop-color="#3e2412"/>
+                  <stop offset="100%" stop-color="#241207"/>
+                </linearGradient>
+                <linearGradient id="barkHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#7c5233"/>
+                  <stop offset="100%" stop-color="#4a2c18"/>
+                </linearGradient>
+                <!-- Chậu sứ men ngọc / gốm đỏ viền vàng hoàng gia -->
+                <linearGradient id="potBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#134e4a"/>
+                  <stop offset="30%" stop-color="#0f766e"/>
+                  <stop offset="55%" stop-color="#14b8a6"/>
+                  <stop offset="85%" stop-color="#0f766e"/>
+                  <stop offset="100%" stop-color="#115e59"/>
+                </linearGradient>
+                <linearGradient id="potGoldRim" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#b45309"/>
+                  <stop offset="35%" stop-color="#fbbf24"/>
+                  <stop offset="55%" stop-color="#fef08a"/>
+                  <stop offset="80%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#92400e"/>
+                </linearGradient>
+                <!-- Nụ hoa đào thật (chuyển sắc từ đài xanh đỏ sang chóp hồng thắm) -->
+                <radialGradient id="budPinkGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#ffe5ec"/>
+                  <stop offset="45%" stop-color="#ff758f"/>
+                  <stop offset="85%" stop-color="#e01e5a"/>
+                  <stop offset="100%" stop-color="#9d0208"/>
+                </radialGradient>
+                <!-- Cánh hoa đào nở -->
+                <radialGradient id="blossomPetalGrad" cx="50%" cy="80%" r="75%">
+                  <stop offset="0%" stop-color="#ff4d6d"/>
+                  <stop offset="45%" stop-color="#ff8fa3"/>
+                  <stop offset="88%" stop-color="#ffd6e0"/>
+                  <stop offset="100%" stop-color="#fff0f3"/>
+                </radialGradient>
+              </defs>
+
+              <!-- Vòng hào quang -->
+              <circle cx="160" cy="122" r="118" fill="url(#peachHalo)"/>
+
+              <!-- Bóng đổ dưới đế chậu -->
+              <ellipse cx="160" cy="274" rx="84" ry="9" fill="rgba(25, 2, 5, 0.55)"/>
+
+              <!-- THÂN CÂY ĐÀO BONSAI DÁNG LONG UỐN LƯỢN -->
+              <g id="bonsaiTrunkGroup">
+                <!-- Rễ nổi bám đất -->
+                <path d="M138 214 C126 216, 118 221, 112 223 C124 223, 134 220, 144 218 Z" fill="#2d1709"/>
+                <path d="M174 214 C188 216, 196 221, 203 223 C190 223, 180 220, 168 218 Z" fill="#2d1709"/>
+                <path d="M153 215 C150 220, 146 224, 143 226 C151 225, 156 221, 159 217 Z" fill="#241207"/>
+
+                <!-- Thân chính uốn thế rồng bay -->
+                <path d="M144 218 C134 196, 112 182, 116 158 C120 134, 162 126, 168 104 C173 84, 148 68, 134 52 C143 62, 161 77, 158 98 C154 119, 110 129, 104 156 C98 183, 121 198, 136 218 Z" fill="url(#barkMain)"/>
+                <!-- Độ dày thân phải -->
+                <path d="M144 218 C135 196, 114 182, 118 158 C122 135, 164 127, 170 105 C175 85, 152 68, 138 52 L144 49 C161 65, 186 84, 180 108 C174 132, 134 140, 131 160 C128 180, 152 195, 168 218 Z" fill="url(#barkMain)"/>
+                <!-- Vân vỏ cây sáng -->
+                <path d="M152 212 C142 194, 123 180, 126 160 C129 142, 166 132, 173 108" stroke="url(#barkHighlight)" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.7"/>
+                <path d="M146 204 C138 188, 120 176, 121 160" stroke="#8c5e3c" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.55"/>
+
+                <!-- Cành lớn 1 (Tán trái thấp) -->
+                <path d="M114 156 C92 148, 68 152, 44 140 C58 143, 84 140, 112 148 Z" fill="url(#barkMain)"/>
+                <path d="M84 146 C72 134, 58 128, 46 122" stroke="#3e2412" stroke-width="3" stroke-linecap="round" fill="none"/>
+                <path d="M68 147 C56 154, 42 156, 32 153" stroke="#3e2412" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+
+                <!-- Cành lớn 2 (Tán phải trung) -->
+                <path d="M168 122 C196 116, 224 120, 256 106 C234 110, 202 106, 171 114 Z" fill="url(#barkMain)"/>
+                <path d="M206 113 C220 98, 236 90, 250 84" stroke="#3e2412" stroke-width="3" stroke-linecap="round" fill="none"/>
+                <path d="M224 114 C238 120, 252 121, 266 116" stroke="#3e2412" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+
+                <!-- Cành lớn 3 (Tán trái cao) -->
+                <path d="M156 88 C130 78, 102 82, 74 70 C96 74, 126 70, 159 81 Z" fill="url(#barkMain)"/>
+                <path d="M116 77 C102 64, 88 58, 72 52" stroke="#3e2412" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                <path d="M98 78 C84 85, 68 87, 56 84" stroke="#3e2412" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+
+                <!-- Cành ngọn (Đỉnh tán) -->
+                <path d="M148 56 C158 42, 176 36, 198 30" stroke="#3e2412" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+                <path d="M166 42 C178 48, 194 50, 210 47" stroke="#3e2412" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                <path d="M144 53 C132 40, 118 33, 104 29" stroke="#3e2412" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+
+                <!-- Lá non xanh biếc điểm xuyết trên cành -->
+                <g fill="#2d6a4f" opacity="0.9">
+                  <path d="M52 138 C46 132, 38 133, 35 137 C40 140, 47 140, 52 138 Z"/>
+                  <path d="M88 72 C82 65, 74 66, 70 70 C76 73, 83 74, 88 72 Z"/>
+                  <path d="M236 105 C243 99, 251 100, 255 104 C249 107, 242 107, 236 105 Z"/>
+                  <path d="M184 34 C190 27, 198 28, 202 32 C196 35, 189 35, 184 34 Z"/>
+                  <path d="M118 36 C112 29, 104 30, 100 34 C106 37, 113 37, 118 36 Z"/>
+                </g>
+              </g>
+
+              <!-- LỚP HIỂN THỊ NỤ HOA VÀ HOA ĐÀO NỞ (Render chuẩn SVG Namespace bằng JS) -->
+              <g id="peachBudsAndBlossomsLayer"></g>
+
+              <!-- CHẬU BONSAI SỨ MEN NGỌC VIỀN VÀNG SANG TRỌNG -->
+              <g id="bonsaiPotGroup">
+                <!-- Lớp đất rêu xanh trên mặt chậu -->
+                <ellipse cx="160" cy="221" rx="74" ry="9" fill="#2b170a"/>
+                <path d="M92 221 Q125 214 160 219 Q195 214 228 221 Q195 227 160 226 Q125 227 92 221 Z" fill="#386641"/>
+                <path d="M108 220 Q135 216 158 220 Q180 216 212 221" stroke="#6a994e" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+                <!-- Chân đế chậu -->
+                <path d="M104 264 L112 273 L130 273 L134 266 L186 266 L190 273 L208 273 L216 264 Z" fill="#0d3b38" stroke="#d97706" stroke-width="1.2"/>
+
+                <!-- Thân chậu bát giác bo tròn -->
+                <path d="M84 224 L96 262 C98 265, 103 266, 110 266 L210 266 C217 266, 222 265, 224 262 L236 224 Z" fill="url(#potBodyGrad)" stroke="#fbbf24" stroke-width="1.5"/>
+
+                <!-- Họa tiết chữ Tết / hoa văn vàng cổ điển giữa chậu -->
+                <circle cx="160" cy="245" r="13" fill="rgba(120, 53, 15, 0.35)" stroke="#fbbf24" stroke-width="1.3"/>
+                <text x="160" y="250" text-anchor="middle" fill="#fde047" font-family="Charm, serif" font-size="15" font-weight="bold">Tết</text>
+                <!-- Đường chỉ vàng trang trí hai bên -->
+                <rect x="104" y="236" width="34" height="18" rx="4" fill="none" stroke="#fbbf24" stroke-width="1" opacity="0.75"/>
+                <rect x="182" y="236" width="34" height="18" rx="4" fill="none" stroke="#fbbf24" stroke-width="1" opacity="0.75"/>
+
+                <!-- Miệng chậu viền vàng nổi 3D -->
+                <rect x="78" y="218" width="164" height="8" rx="4" fill="url(#potGoldRim)" stroke="#78350f" stroke-width="1"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Thanh tiến trình tới mốc thưởng tiếp theo -->
+          <div class="w-full tet-subcard rounded-2xl p-3 mt-1 mb-3">
+            <div class="flex justify-between items-center text-[11px] mb-1.5">
+              <span id="peachNextMilestoneText" class="text-amber-100 font-semibold">Mốc tiếp theo: <b class="text-tetGold num-clean">3 nụ</b> (+5 lượt lắc)</span>
+              <span id="peachProgressPercent" class="num-clean font-bold text-tetGold">0/3</span>
+            </div>
+            <div class="w-full bg-red-950/80 h-2.5 rounded-full overflow-hidden border border-tetGold/30 p-0.5">
+              <div id="peachProgressBar" class="bg-gradient-to-r from-pink-400 via-tetGold to-amber-400 h-full w-0 rounded-full transition-all duration-300"></div>
+            </div>
+          </div>
+
+          <!-- Nút tưới nước nhận nụ hoa -->
+          <button id="btnWaterPeach" onclick="waterPeachTree()" class="w-full py-3.5 btn-gold-modern rounded-2xl text-sm flex items-center justify-center gap-2 shadow-lg">
+            <i class="fa-solid fa-droplet text-base"></i>
+            <span id="btnWaterPeachText">Tưới nước nhận nụ hoa (1-3 Nụ/Ngày)</span>
+          </button>
+        </div>
+
+        <!-- Danh sách các mốc thưởng nụ hoa (từ 3 đến 70 nụ) -->
+        <div class="w-full tet-card rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold text-tetGold uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-award"></i> Mốc Nụ Hoa Nhận Lượt Lắc
+            </h3>
+            <span class="text-[10px] text-amber-200/80 num-clean">3 → 70 nụ</span>
+          </div>
+          <div id="peachMilestonesList" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-xs">
+            <!-- Render tự động bằng JS -->
           </div>
         </div>
       </div>
     </div>
 
     <!-- Thanh điều hướng dưới cùng -->
-    <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#750b14]/75 backdrop-blur-lg border-t border-tetGold/40 flex justify-around py-2.5 px-2 z-50 shadow-[0_-5px_20px_rgba(80,5,10,0.3)]">
+    <div class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-[#750b14]/75 backdrop-blur-lg border-t border-tetGold/40 flex justify-around py-2.5 px-1 z-50 shadow-[0_-5px_20px_rgba(80,5,10,0.3)]">
       <button onclick="switchTab(1)" id="navBtn1" class="flex flex-col items-center text-tetGold flex-1 transition">
-        <i class="fa-solid fa-wand-magic-sparkles text-lg"></i>
-        <span class="text-[11px] mt-1 font-bold">Lắc Quẻ</span>
+        <i class="fa-solid fa-wand-magic-sparkles text-base"></i>
+        <span class="text-[10px] mt-1 font-bold">Lắc Quẻ</span>
       </button>
       <button onclick="switchTab(2)" id="navBtn2" class="flex flex-col items-center text-amber-200/70 flex-1 transition">
-        <i class="fa-solid fa-fire-burner text-lg"></i>
-        <span class="text-[11px] mt-1 font-bold">Nấu Bánh</span>
+        <i class="fa-solid fa-fire-burner text-base"></i>
+        <span class="text-[10px] mt-1 font-bold">Nấu Bánh</span>
+      </button>
+      <button onclick="switchTab(5)" id="navBtn5" class="flex flex-col items-center text-amber-200/70 flex-1 transition">
+        <i class="fa-solid fa-seedling text-base"></i>
+        <span class="text-[10px] mt-1 font-bold">Chăm Đào</span>
       </button>
       <button onclick="switchTab(3)" id="navBtn3" class="flex flex-col items-center text-amber-200/70 flex-1 transition">
-        <i class="fa-solid fa-right-left text-lg"></i>
-        <span class="text-[11px] mt-1 font-bold">Đổi Đồ</span>
+        <i class="fa-solid fa-right-left text-base"></i>
+        <span class="text-[10px] mt-1 font-bold">Đổi Đồ</span>
       </button>
       <button onclick="switchTab(4)" id="navBtn4" class="flex flex-col items-center text-amber-200/70 flex-1 transition">
-        <i class="fa-solid fa-gift text-lg"></i>
-        <span class="text-[11px] mt-1 font-bold">Đổi Thưởng</span>
+        <i class="fa-solid fa-gift text-base"></i>
+        <span class="text-[10px] mt-1 font-bold">Đổi Thưởng</span>
       </button>
     </div>
   </div>
@@ -489,6 +804,18 @@ input, select, textarea {
         <div class="flex justify-between items-center border-t border-tetGold/25 pt-2.5"><span class="text-amber-100 font-bold">Số bánh chưng hiện có:</span> <span id="profileBanhCount" class="num-clean font-bold text-tetGold text-base">0</span></div>
       </div>
 
+      <!-- Ô NHẬP GIFTCODE TRONG TRANG CÁ NHÂN -->
+      <div class="tet-subcard rounded-2xl p-3.5 mb-4">
+        <h4 class="text-xs font-bold text-tetGold uppercase tracking-wider mb-2 text-center flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-ticket text-tetOrange"></i> Nhập Mã Quà Tặng (Giftcode)
+        </h4>
+        <div class="flex items-center gap-2 w-full">
+          <input type="text" id="profileGiftcodeInput" maxlength="20" placeholder="Nhập mã..." class="min-w-0 flex-1 bg-red-950/50 border border-tetGold/40 rounded-xl px-2.5 py-2 uppercase text-white placeholder-amber-200/40 tracking-wider text-center text-xs font-classic-num focus:outline-none focus:border-tetGold transition">
+          <button id="btnRedeemGiftcode" onclick="redeemGiftcode()" class="shrink-0 px-3.5 py-2 btn-gold-modern rounded-xl text-xs whitespace-nowrap">Nhận quà</button>
+        </div>
+        <div id="giftcodeMessage" class="mt-2 text-center text-[11px] font-semibold min-h-[16px]"></div>
+      </div>
+
       <div class="tet-subcard rounded-2xl p-4 mb-4">
         <h4 class="text-xs font-bold text-tetGold uppercase tracking-wider mb-2.5 text-center"><i class="fa-solid fa-gift mr-1"></i> Quà Đã Đổi Của Bạn</h4>
         <div id="profileRedeemedList" class="text-xs text-amber-100 space-y-1.5 text-center">
@@ -497,7 +824,7 @@ input, select, textarea {
       </div>
 
       <div class="tet-subcard rounded-2xl p-4">
-        <h4 class="text-xs font-bold text-tetGold uppercase tracking-wider mb-2.5 text-center"><i class="fa-solid fa-trophy mr-1"></i> Bảng Xếp Hạng Bánh Chưng Của Bạn</h4>
+        <h4 class="text-xs font-bold text-tetGold uppercase tracking-wider mb-2.5 text-center"><i class="fa-solid fa-trophy mr-1"></i> Bảng Xếp Hạng Bánh Chưng</h4>
         <div id="leaderboardContent" class="text-xs text-center py-2 text-amber-100">
           Đang tải xếp hạng từ Google Sheets...
         </div>
@@ -557,6 +884,510 @@ const REWARD_CONFIG = {
   cash_10000: { name: "Tiền mặt 10.000đ", maxGlobal: 1, maxPerUser: 1, requiredBanh: 50 },
   gift_lich:  { name: "Lịch Tết 2027", maxGlobal: 1, maxPerUser: 1, requiredBanh: 70 }
 };
+
+const FLASH_SALE_CONFIG = {
+  scheduleLabel: "01:00 - 02:00 ngày 04/12/2026",
+  previewDaysBefore: 5,
+  startTime: new Date(2026, 11, 4, 1, 0, 0).getTime(),
+  endTime: new Date(2026, 11, 4, 2, 0, 0).getTime(),
+  items: {
+    cash_999:   { saleBanh: 5,  maxSaleStock: 5 },
+    cash_2027:  { saleBanh: 10, maxSaleStock: 2 },
+    cash_5000:  { saleBanh: 15, maxSaleStock: 1 },
+    cash_10000: { saleBanh: 25, maxSaleStock: 1 },
+    gift_lich:  { saleBanh: 35, maxSaleStock: 1 }
+  }
+};
+
+let globalRewardRedeemedCounts = JSON.parse(localStorage.getItem('tet_global_reward_counts') || '{}');
+let flashSaleRedeemedCounts = JSON.parse(localStorage.getItem('tet_flash_sale_counts') || '{}');
+
+function isFlashSaleActive() {
+  const now = Date.now();
+  return now >= FLASH_SALE_CONFIG.startTime && now < FLASH_SALE_CONFIG.endTime;
+}
+
+// ==========================================
+// CẤU HÌNH CHĂM ĐÀO ĐÓN TẾT 2027 (Theo đúng thể lệ)
+// ==========================================
+const PEACH_EVENT_CONFIG = {
+  // Mở tưới nước từ 00:00 ngày 09/12/2026
+  startTime: new Date(2026, 11, 9, 0, 0, 0).getTime(),
+  // Đóng tưới nước hết ngày 02/01/2027 (00:00 ngày 03/01/2027)
+  endCareTime: new Date(2027, 0, 3, 0, 0, 0).getTime(),
+  // Hoa đào chính thức bung nở vào 00:00 ngày 03/01/2027
+  bloomTime: new Date(2027, 0, 3, 0, 0, 0).getTime(),
+  maxBuds: 70,
+  milestones: [
+    { buds: 3,  spins: 5 },
+    { buds: 10, spins: 10 },
+    { buds: 20, spins: 15 },
+    { buds: 30, spins: 20 },
+    { buds: 40, spins: 25 },
+    { buds: 50, spins: 30 },
+    { buds: 60, spins: 40 },
+    { buds: 70, spins: 50 }
+  ]
+};
+
+const PEACH_BUD_SPOTS = [
+  { x: 46, y: 138, rot: -25 }, { x: 64, y: 144, rot: 15 }, { x: 82, y: 140, rot: -18 },
+  { x: 48, y: 123, rot: -35 }, { x: 35, y: 152, rot: 28 }, { x: 96, y: 147, rot: -12 },
+  { x: 254, y: 105, rot: 22 }, { x: 234, y: 112, rot: -15 }, { x: 214, y: 110, rot: 18 },
+  { x: 248, y: 85, rot: 30 }, { x: 263, y: 115, rot: 20 }, { x: 192, y: 115, rot: -20 },
+  { x: 76, y: 69, rot: -22 }, { x: 96, y: 74, rot: 14 }, { x: 116, y: 72, rot: -16 },
+  { x: 74, y: 53, rot: -32 }, { x: 58, y: 83, rot: 24 }, { x: 136, y: 78, rot: -10 },
+  { x: 196, y: 31, rot: 25 }, { x: 176, y: 37, rot: -18 }, { x: 208, y: 46, rot: 22 },
+  { x: 106, y: 30, rot: -28 }, { x: 126, y: 38, rot: 16 }, { x: 154, y: 47, rot: -12 },
+  { x: 56, y: 132, rot: 12 }, { x: 74, y: 134, rot: -24 }, { x: 226, y: 96, rot: -20 },
+  { x: 242, y: 98, rot: 16 }, { x: 104, y: 63, rot: 20 }, { x: 86, y: 62, rot: -14 },
+  { x: 184, y: 44, rot: -22 }, { x: 138, y: 46, rot: 18 }, { x: 165, y: 56, rot: 14 },
+  { x: 115, y: 134, rot: -20 }, { x: 178, y: 104, rot: 22 }, { x: 144, y: 68, rot: -15 }
+];
+
+function ensurePeachData() {
+  if (!currentUser) return { buds: 0, lastWaterDate: "", claimedMilestones: [] };
+  if (!currentUser.peachTree || typeof currentUser.peachTree !== 'object') {
+    currentUser.peachTree = {
+      buds: 0,
+      lastWaterDate: "",
+      claimedMilestones: []
+    };
+  }
+  if (!Array.isArray(currentUser.peachTree.claimedMilestones)) {
+    currentUser.peachTree.claimedMilestones = [];
+  }
+  return currentUser.peachTree;
+}
+
+function isPeachCareOpened() {
+  const now = Date.now();
+  return now >= PEACH_EVENT_CONFIG.startTime && now < PEACH_EVENT_CONFIG.endCareTime;
+}
+
+function isPeachCareClosed() {
+  return Date.now() >= PEACH_EVENT_CONFIG.endCareTime;
+}
+
+function isPeachBloomed() {
+  return Date.now() >= PEACH_EVENT_CONFIG.bloomTime;
+}
+
+function updatePeachCountdownUI() {
+  const badgeEl = document.getElementById('peachStatusBadge');
+  const labelEl = document.getElementById('peachCountdownLabel');
+  const timerEl = document.getElementById('peachCountdownTimer');
+  if (!badgeEl || !labelEl || !timerEl) return;
+
+  const now = Date.now();
+  if (isPeachBloomed()) {
+    badgeEl.innerHTML = '<i class="fa-solid fa-fan fa-spin text-pink-300"></i> <span>Hoa Đào Đã Nở Rộ Chào Xuân 2027!</span>';
+    labelEl.innerText = "Chúc Mừng Năm Mới An Khang Thịnh Vượng";
+    timerEl.innerText = "ĐÀO NỞ RỰC RỠ - 03/01/2027";
+  } else if (now < PEACH_EVENT_CONFIG.startTime) {
+    const diff = PEACH_EVENT_CONFIG.startTime - now;
+    const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const s = Math.floor((diff % (1000 * 60)) / 1000);
+    badgeEl.innerHTML = '<i class="fa-solid fa-lock"></i> <span>Sắp mở chăm đào (09/12/2026)</span>';
+    labelEl.innerText = "Thời gian mở sự kiện chăm đào:";
+    timerEl.innerText = `${d} ngày ${h} giờ ${m} phút ${s} giây`;
+  } else {
+    const diff = PEACH_EVENT_CONFIG.bloomTime - now;
+    const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const s = Math.floor((diff % (1000 * 60)) / 1000);
+    badgeEl.innerHTML = '<i class="fa-solid fa-seedling text-emerald-300"></i> <span>Chăm đào (09/12/2026 - 02/01/2027)</span>';
+    labelEl.innerText = "Đóng tưới nước & Hoa đào bung nở sau:";
+    timerEl.innerText = `${d} ngày ${h} giờ ${m} phút ${s} giây`;
+  }
+}
+
+function createSvgEl(tag, attrs) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    el.setAttribute(k, String(v));
+  }
+  return el;
+}
+
+function renderPeachTreeGraphics(budsCount, forceBloomed) {
+  const layer = document.getElementById('peachBudsAndBlossomsLayer');
+  if (!layer) return;
+
+  while (layer.firstChild) {
+    layer.removeChild(layer.firstChild);
+  }
+
+  const bloomed = Boolean(forceBloomed || isPeachBloomed());
+  let visibleCount = 0;
+  if (bloomed) {
+    visibleCount = PEACH_BUD_SPOTS.length;
+  } else if (budsCount > 0) {
+    visibleCount = Math.min(PEACH_BUD_SPOTS.length, Math.max(budsCount, Math.ceil((budsCount / PEACH_EVENT_CONFIG.maxBuds) * PEACH_BUD_SPOTS.length)));
+  }
+
+  for (let i = 0; i < visibleCount; i++) {
+    const spot = PEACH_BUD_SPOTS[i];
+    if (bloomed) {
+      const scale = (0.9 + (i % 3) * 0.14).toFixed(2);
+      const posG = createSvgEl("g", {
+        transform: `translate(${spot.x}, ${spot.y}) rotate(${spot.rot}) scale(${scale})`
+      });
+      const animG = createSvgEl("g", { class: "blossom-sway" });
+
+      for (let p = 0; p < 5; p++) {
+        animG.appendChild(createSvgEl("ellipse", {
+          cx: 0,
+          cy: -7,
+          rx: 4.5,
+          ry: 7,
+          fill: "url(#blossomPetalGrad)",
+          transform: `rotate(${p * 72})`
+        }));
+      }
+
+      animG.appendChild(createSvgEl("circle", { cx: 0, cy: 0, r: 2.8, fill: "#9d0208" }));
+
+      const stamenCoords = [
+        { x: -2.6, y: -3.6 },
+        { x: 2.9, y: -3.1 },
+        { x: 0, y: -4.4 },
+        { x: -3.1, y: 2.3 },
+        { x: 2.7, y: 2.6 }
+      ];
+      stamenCoords.forEach(st => {
+        animG.appendChild(createSvgEl("line", {
+          x1: 0, y1: 0, x2: st.x, y2: st.y,
+          stroke: "#fde047", "stroke-width": 1
+        }));
+        animG.appendChild(createSvgEl("circle", {
+          cx: st.x, cy: st.y, r: 1, fill: "#fef08a"
+        }));
+      });
+
+      posG.appendChild(animG);
+      layer.appendChild(posG);
+    } else {
+      const scale = (1.0 + (i % 3) * 0.15).toFixed(2);
+      const posG = createSvgEl("g", {
+        transform: `translate(${spot.x}, ${spot.y}) rotate(${spot.rot}) scale(${scale})`
+      });
+      const budG = createSvgEl("g", { class: "bud-pop" });
+
+      budG.appendChild(createSvgEl("path", {
+        d: "M-3.2 2.2 Q0 -1 3.2 2.2 L1.8 5.8 L-1.8 5.8 Z",
+        fill: "#4a7c59"
+      }));
+
+      budG.appendChild(createSvgEl("path", {
+        d: "M0 -8.5 C4.2 -5, 4.6 0.6, 2.4 2.6 C0.9 3.5, -0.9 3.5, -2.4 2.6 C-4.6 0.6, -4.2 -5, 0 -8.5 Z",
+        fill: "url(#budPinkGrad)"
+      }));
+
+      budG.appendChild(createSvgEl("ellipse", {
+        cx: -1.2,
+        cy: -3.3,
+        rx: 0.9,
+        ry: 2.2,
+        transform: "rotate(-15 -1.2 -3.3)",
+        fill: "rgba(255,255,255,0.65)"
+      }));
+
+      posG.appendChild(budG);
+      layer.appendChild(posG);
+    }
+  }
+}
+
+function updatePeachCareUI() {
+  if (!currentUser) return;
+  const peach = ensurePeachData();
+  const buds = Number(peach.buds || 0);
+  const todayStr = new Date().toDateString();
+  const wateredToday = peach.lastWaterDate === todayStr;
+  const opened = isPeachCareOpened();
+  const closed = isPeachCareClosed();
+  const bloomed = isPeachBloomed();
+
+  const budsEl = document.getElementById('peachBudsCount');
+  const tagEl = document.getElementById('peachDailyWaterTag');
+  const btnEl = document.getElementById('btnWaterPeach');
+  const btnTextEl = document.getElementById('btnWaterPeachText');
+  const nextMilestoneTextEl = document.getElementById('peachNextMilestoneText');
+  const progressPercentEl = document.getElementById('peachProgressPercent');
+  const progressBarEl = document.getElementById('peachProgressBar');
+  const listEl = document.getElementById('peachMilestonesList');
+
+  if (budsEl) budsEl.innerText = buds;
+
+  if (tagEl) {
+    if (closed) {
+      tagEl.className = "bg-pink-950/75 border border-pink-400/45 text-pink-200 px-3 py-1.5 rounded-full font-semibold text-[11px]";
+      tagEl.innerHTML = '<i class="fa-solid fa-fan mr-1"></i>Đã nở hoa (03/01)';
+    } else if (!opened) {
+      tagEl.className = "bg-amber-950/70 border border-amber-400/40 text-amber-200 px-3 py-1.5 rounded-full font-semibold text-[11px]";
+      tagEl.innerText = "Mở từ 09/12/2026";
+    } else if (wateredToday) {
+      tagEl.className = "bg-emerald-950/75 border border-emerald-400/45 text-emerald-300 px-3 py-1.5 rounded-full font-semibold text-[11px]";
+      tagEl.innerHTML = '<i class="fa-solid fa-check mr-1"></i>Hôm nay: Đã tưới';
+    } else {
+      tagEl.className = "bg-sky-950/75 border border-sky-400/45 text-sky-200 px-3 py-1.5 rounded-full font-semibold text-[11px]";
+      tagEl.innerHTML = '<i class="fa-solid fa-droplet mr-1"></i>Hôm nay: Chưa tưới';
+    }
+  }
+
+  if (btnEl && btnTextEl) {
+    if (closed) {
+      btnEl.className = "w-full py-3.5 bg-pink-950/80 border border-pink-400/40 text-pink-200 font-bold rounded-2xl text-sm flex items-center justify-center gap-2 cursor-not-allowed";
+      btnTextEl.innerText = "Đã Kết Thúc Thời Gian Tưới (Hoa Đào Đã Nở Rộ)";
+    } else if (!opened) {
+      btnEl.className = "w-full py-3.5 bg-slate-700/85 text-amber-100/80 font-bold rounded-2xl text-sm flex items-center justify-center gap-2 cursor-not-allowed";
+      btnTextEl.innerText = "Mở Tưới Nước Từ 00:00 Ngày 09/12/2026";
+    } else if (wateredToday) {
+      btnEl.className = "w-full py-3.5 bg-emerald-900/75 border border-emerald-400/40 text-emerald-200 font-bold rounded-2xl text-sm flex items-center justify-center gap-2";
+      btnTextEl.innerText = "Quay lại ngày mai nhé!";
+    } else {
+      btnEl.className = "w-full py-3.5 btn-gold-modern rounded-2xl text-sm flex items-center justify-center gap-2 shadow-lg";
+      btnTextEl.innerText = "Tưới Nước Nhận Nụ Hoa (1-3 Nụ/Ngày)";
+    }
+  }
+
+  const nextMilestone = PEACH_EVENT_CONFIG.milestones.find(m => buds < m.buds);
+  if (nextMilestoneTextEl && progressPercentEl && progressBarEl) {
+    if (nextMilestone) {
+      nextMilestoneTextEl.innerHTML = `Mốc tiếp theo: <b class="text-tetGold num-clean">${nextMilestone.buds} nụ</b> (+${nextMilestone.spins} lượt lắc)`;
+      progressPercentEl.innerText = `${buds}/${nextMilestone.buds}`;
+      const pct = Math.min(100, Math.round((buds / nextMilestone.buds) * 100));
+      progressBarEl.style.width = pct + '%';
+    } else {
+      nextMilestoneTextEl.innerHTML = `Đã đạt mốc tối đa <b class="text-tetGold num-clean">70 nụ</b> hoa đào!`;
+      progressPercentEl.innerText = `${buds}/70`;
+      progressBarEl.style.width = '100%';
+    }
+  }
+
+  if (listEl) {
+    listEl.innerHTML = PEACH_EVENT_CONFIG.milestones.map(m => {
+      const isReached = buds >= m.buds;
+      const isClaimed = peach.claimedMilestones.includes(m.buds);
+      let actionHtml = '';
+      if (isClaimed) {
+        actionHtml = `<span class="px-3 py-1.5 rounded-xl bg-emerald-950/75 border border-emerald-400/40 text-emerald-300 font-bold text-[11px] whitespace-nowrap"><i class="fa-solid fa-check mr-1"></i>Đã nhận</span>`;
+      } else if (isReached) {
+        actionHtml = `<button onclick="claimPeachMilestone(${m.buds})" class="px-3.5 py-1.5 btn-gold-modern rounded-xl text-[11px] whitespace-nowrap">Nhận quà</button>`;
+      } else {
+        actionHtml = `<span class="px-3 py-1.5 rounded-xl bg-red-950/55 border border-tetGold/25 text-amber-200/70 font-semibold text-[11px] whitespace-nowrap">Chưa đạt</span>`;
+      }
+      return `
+        <div class="tet-subcard p-3 rounded-xl flex items-center justify-between gap-2">
+          <div>
+            <div class="font-heading font-bold text-tetGold flex items-center gap-1.5">
+              <span>Đạt <span class="num-clean">${m.buds}</span> Nụ Hoa</span>
+              ${isReached && !isClaimed ? '<span class="text-[9px] bg-amber-400 text-red-950 px-1.5 py-0.5 rounded font-sans font-extrabold">ĐỦ ĐIỀU KIỆN</span>' : ''}
+            </div>
+            <div class="text-[11px] text-amber-100/90 mt-0.5">Phần thưởng: <b class="text-emerald-300 num-clean">+${m.spins} Lượt lắc quẻ</b></div>
+          </div>
+          ${actionHtml}
+        </div>
+      `;
+    }).join('');
+  }
+
+  renderPeachTreeGraphics(buds, bloomed);
+  updatePeachCountdownUI();
+}
+
+let isWateringPeach = false;
+function waterPeachTree() {
+  if (isWateringPeach || !currentUser) return;
+
+  if (isPeachCareClosed()) {
+    showAlert("Đã Đóng Tưới Nước", "Thời gian tưới nước chăm đào (<b>09/12/2026 - 02/01/2027</b>) đã kết thúc và hoa đào đã bung nở rực rỡ chào năm mới <b>03/01/2027</b>!", false);
+    return;
+  }
+
+  if (!isPeachCareOpened()) {
+    showAlert("Chưa Đến Thời Gian Mở", "Sự kiện <b>Chăm Đào Đón Tết</b> sẽ chính thức mở tưới nước từ <b>00:00 ngày 09/12/2026</b>. Bạn quay lại sau nhé!", false);
+    return;
+  }
+
+  const peach = ensurePeachData();
+  const todayStr = new Date().toDateString();
+  if (peach.lastWaterDate === todayStr) {
+    showAlert("Đã Tưới Nước Hôm Nay", "Hôm nay bạn đã tưới nước cho cây đào rồi! Mỗi ngày chỉ tưới 1 lần (nhận 1-3 nụ hoa), hãy quay lại vào ngày mai nhé.", false);
+    return;
+  }
+
+  isWateringPeach = true;
+  const canOverlay = document.getElementById('wateringCanOverlay');
+  if (canOverlay) {
+    canOverlay.classList.remove('hidden');
+    canOverlay.classList.add('watering-can-anim');
+  }
+
+  try {
+    const snd = document.getElementById('soundShake');
+    if (snd) { snd.currentTime = 0; snd.play().catch(() => {}); }
+  } catch(e) {}
+
+  setTimeout(() => {
+    if (canOverlay) {
+      canOverlay.classList.remove('watering-can-anim');
+      canOverlay.classList.add('hidden');
+    }
+
+    const gainedBuds = Math.floor(Math.random() * 3) + 1;
+    peach.buds = Math.min(PEACH_EVENT_CONFIG.maxBuds, Number(peach.buds || 0) + gainedBuds);
+    peach.lastWaterDate = todayStr;
+
+    localStorage.setItem('tet_user_' + currentUser.phone, JSON.stringify(currentUser));
+    localStorage.setItem('tet_current_user', JSON.stringify(currentUser));
+
+    updatePeachCareUI();
+
+    syncToSheet(6, {
+      action: "waterPeach",
+      phone: currentUser.phone,
+      zaloName: currentUser.zaloName,
+      gainedBuds: gainedBuds,
+      totalBuds: peach.buds,
+      peachTree: peach,
+      freeSpins: currentUser.freeSpins,
+      time: getCurrentDateTime()
+    });
+
+    try {
+      const winSnd = document.getElementById('soundWin');
+      if (winSnd) { winSnd.currentTime = 0; winSnd.play().catch(() => {}); }
+    } catch(e) {}
+
+    showAlert(
+      "Tưới Đào Thành Công!",
+      `Bạn đã tưới nước mát lành cho cây đào bonsai và nhận được <b class="text-tetGold num-clean">+${gainedBuds} Nụ Hoa</b>!<br>Tổng số nụ hiện tại: <b class="text-pink-300 num-clean">${peach.buds}/70 nụ</b>.`,
+      true
+    );
+    isWateringPeach = false;
+  }, 1500);
+}
+
+function claimPeachMilestone(targetBuds) {
+  if (!currentUser) return;
+  const peach = ensurePeachData();
+  const milestone = PEACH_EVENT_CONFIG.milestones.find(m => m.buds === targetBuds);
+  if (!milestone) return;
+
+  if (Number(peach.buds || 0) < milestone.buds) {
+    showAlert("Chưa Đủ Nụ Hoa", `Bạn cần đạt đủ <b>${milestone.buds} nụ hoa</b> để nhận phần thưởng này!`, false);
+    return;
+  }
+
+  if (peach.claimedMilestones.includes(milestone.buds)) {
+    showAlert("Đã Nhận Thưởng", "Bạn đã nhận phần thưởng của mốc nụ hoa này rồi!", false);
+    return;
+  }
+
+  peach.claimedMilestones.push(milestone.buds);
+  currentUser.freeSpins = Number(currentUser.freeSpins || 0) + milestone.spins;
+
+  localStorage.setItem('tet_user_' + currentUser.phone, JSON.stringify(currentUser));
+  localStorage.setItem('tet_current_user', JSON.stringify(currentUser));
+
+  updateUserDataUI();
+  updatePeachCareUI();
+
+  syncToSheet(6, {
+    action: "claimPeachMilestone",
+    phone: currentUser.phone,
+    zaloName: currentUser.zaloName,
+    milestoneBuds: milestone.buds,
+    rewardSpins: milestone.spins,
+    totalBuds: peach.buds,
+    peachTree: peach,
+    freeSpins: currentUser.freeSpins,
+    time: getCurrentDateTime()
+  });
+
+  launchFireworks();
+  showAlert(
+    "Nhận Thưởng Mốc Nụ Hoa!",
+    `Chúc mừng cây đào của bạn đạt mốc <b class="text-pink-300 num-clean">${milestone.buds} nụ hoa</b>!<br>Bạn nhận được <b class="text-tetGold num-clean">+${milestone.spins} Lượt lắc quẻ</b>.`,
+    true
+  );
+}
+
+function getRemainingGlobalStock(type) {
+  const cfg = REWARD_CONFIG[type];
+  if (!cfg) return 0;
+  const redeemed = Number(globalRewardRedeemedCounts[type] || 0);
+  return Math.max(0, cfg.maxGlobal - redeemed);
+}
+
+function getRemainingSaleStock(type) {
+  const saleCfg = FLASH_SALE_CONFIG.items[type];
+  if (!saleCfg) return 0;
+  const globalRedeemed = Number(globalRewardRedeemedCounts[type] || 0);
+  const saleRedeemed = Math.max(Number(flashSaleRedeemedCounts[type] || 0), globalRedeemed);
+  const saleLeft = Math.max(0, saleCfg.maxSaleStock - saleRedeemed);
+  const globalLeft = getRemainingGlobalStock(type);
+  return Math.min(saleLeft, globalLeft);
+}
+
+function updateFlashSaleUI() {
+  const boxEl = document.getElementById('flashSaleBox');
+  const scheduleEl = document.getElementById('flashSaleScheduleText');
+  const labelEl = document.getElementById('flashSaleStatusLabel');
+  const countdownEl = document.getElementById('flashSaleCountdown');
+  if (!boxEl) return;
+
+  const now = Date.now();
+  const previewStart = FLASH_SALE_CONFIG.startTime - FLASH_SALE_CONFIG.previewDaysBefore * 24 * 60 * 60 * 1000;
+  const inPreview = now >= previewStart && now < FLASH_SALE_CONFIG.startTime;
+  const active = isFlashSaleActive();
+
+  if (scheduleEl) scheduleEl.innerText = FLASH_SALE_CONFIG.scheduleLabel;
+
+  if (inPreview || active) {
+    boxEl.classList.remove('hidden');
+    const target = inPreview ? FLASH_SALE_CONFIG.startTime : FLASH_SALE_CONFIG.endTime;
+    const diff = Math.max(0, target - now);
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+    if (labelEl) labelEl.innerText = inPreview ? "Bắt đầu sau:" : "Đang diễn ra - Kết thúc sau:";
+    if (countdownEl) countdownEl.innerText = `${days} ngày ${hours} giờ ${minutes} phút ${seconds} giây`;
+  } else {
+    boxEl.classList.add('hidden');
+  }
+
+  for (const [key, cfg] of Object.entries(REWARD_CONFIG)) {
+    const badgeEl = document.getElementById('saleBadge_' + key);
+    const saleStockEl = document.getElementById('saleStock_' + key);
+    const reqEl = document.getElementById('req_' + key);
+    const stockEl = document.getElementById('stock_' + key);
+    const saleItem = FLASH_SALE_CONFIG.items[key];
+
+    if (stockEl) {
+      stockEl.innerText = getRemainingGlobalStock(key);
+    }
+
+    if (active && saleItem) {
+      const remSale = getRemainingSaleStock(key);
+      if (badgeEl) badgeEl.classList.remove('hidden');
+      if (saleStockEl) saleStockEl.innerText = remSale;
+      if (reqEl) {
+        reqEl.innerHTML = `<span class="diag-strike mr-1">${cfg.requiredBanh}</span><b class="text-tetGold font-bold">${saleItem.saleBanh}</b>`;
+      }
+    } else {
+      if (badgeEl) badgeEl.classList.add('hidden');
+      if (reqEl) reqEl.innerText = cfg.requiredBanh;
+    }
+  }
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   if (currentUser) {
     checkAndResetDailySpins();
@@ -568,9 +1399,14 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   animateCanvas();
   startCountdownTimer();
+  updateFlashSaleUI();
+  updatePeachCountdownUI();
   setInterval(startCountdownTimer, 1000);
+  setInterval(updateFlashSaleUI, 1000);
+  setInterval(updatePeachCountdownUI, 1000);
   setInterval(updateTradeCountdowns, 1000);
 });
+
 function checkAndResetDailySpins() {
   if (!currentUser) return;
   const todayStr = new Date().toDateString();
@@ -582,6 +1418,7 @@ function checkAndResetDailySpins() {
     syncToSheet(1, currentUser);
   }
 }
+
 function normalizePhone(input) {
   let cleaned = input.replace(/\D/g, '');
   if (cleaned.length === 9) {
@@ -589,8 +1426,9 @@ function normalizePhone(input) {
   }
   return cleaned;
 }
+
 function startCountdownTimer() {
-  const targetDate = new Date(2026, 10, 21, 23, 25, 0).getTime();
+  const targetDate = new Date(2026, 10, 29, 0, 20, 0).getTime();
   const now = Date.now();
   const diff = targetDate - now;
   const el = document.getElementById('countdownTimer');
@@ -598,7 +1436,7 @@ function startCountdownTimer() {
   const overlayEl = document.getElementById('authLockOverlay');
   if (!el) return;
   if (isNaN(diff) || diff <= 0) {
-    el.innerText = "BLACK FRIDAY 27/11";
+    el.innerText = "CHÚC MỪNG NĂM MỚI";
     if (lockEl) lockEl.innerText = "Sự kiện đã chính thức mở cửa!";
     if (overlayEl) overlayEl.classList.add('hidden');
     return;
@@ -612,6 +1450,7 @@ function startCountdownTimer() {
   if (lockEl) lockEl.innerText = `Mở cửa sau: ${timeStr}`;
   if (overlayEl) overlayEl.classList.remove('hidden');
 }
+
 function switchAuthTab(tab) {
   const regBtn = document.getElementById('tabRegisterBtn');
   const logBtn = document.getElementById('tabLoginBtn');
@@ -630,6 +1469,7 @@ function switchAuthTab(tab) {
   }
   document.getElementById('authMessage').innerText = "";
 }
+
 async function handleRegister(e) {
   e.preventDefault();
   const name = document.getElementById('regName').value.trim();
@@ -653,7 +1493,8 @@ async function handleRegister(e) {
     banhChung: 0,
     freeSpins: 10,
     inventory: { laDong: 0, gaoNep: 0, thitBaChi: 0, doXanh: 0, dayLat: 0, hatTieu: 0 },
-    redeemedRewards: {}
+    redeemedRewards: {},
+    usedGiftcodes: []
   };
   try {
     const response = await fetch(SCRIPT_URL, {
@@ -680,6 +1521,7 @@ async function handleRegister(e) {
     btn.innerHTML = '<i class="fa-solid fa-user-plus mr-1.5"></i> Đăng ký ngay';
   }
 }
+
 async function handleLogin(e) {
   e.preventDefault();
   let rawPhone = document.getElementById('loginPhone').value.trim();
@@ -708,7 +1550,9 @@ async function handleLogin(e) {
         banhChung: resJson.banhChung !== undefined ? resJson.banhChung : (existingObj ? existingObj.banhChung : 0),
         freeSpins: resJson.freeSpins !== undefined ? resJson.freeSpins : 10,
         inventory: resJson.inventory || (existingObj ? existingObj.inventory : { laDong: 0, gaoNep: 0, thitBaChi: 0, doXanh: 0, dayLat: 0, hatTieu: 0 }),
-        redeemedRewards: resJson.redeemedRewards || (existingObj ? existingObj.redeemedRewards : {})
+        redeemedRewards: resJson.redeemedRewards || (existingObj ? existingObj.redeemedRewards : {}),
+        peachTree: resJson.peachTree || (existingObj && existingObj.peachTree ? existingObj.peachTree : { buds: 0, lastWaterDate: "", claimedMilestones: [] }),
+        usedGiftcodes: Array.isArray(resJson.usedGiftcodes) ? resJson.usedGiftcodes : (existingObj && Array.isArray(existingObj.usedGiftcodes) ? existingObj.usedGiftcodes : [])
       };
       if (userData.lastSpinDate !== todayStr) {
         userData.freeSpins = 10;
@@ -732,6 +1576,7 @@ async function handleLogin(e) {
     btn.innerHTML = '<i class="fa-solid fa-right-to-bracket mr-1.5"></i> Đăng nhập';
   }
 }
+
 function logout() {
   if (currentUser) {
     localStorage.setItem('tet_user_' + currentUser.phone, JSON.stringify(currentUser));
@@ -741,6 +1586,7 @@ function logout() {
   closeProfileModal();
   showAuthScreen();
 }
+
 function showAuthMsg(msg, isError) {
   const el = document.getElementById('authMessage');
   if (el) {
@@ -748,17 +1594,22 @@ function showAuthMsg(msg, isError) {
     el.innerText = msg;
   }
 }
+
 function showAuthScreen() {
   document.getElementById('authScreen').classList.remove('hidden');
   document.getElementById('mainAppScreen').classList.add('hidden');
 }
+
 function showMainApp() {
   document.getElementById('authScreen').classList.add('hidden');
   document.getElementById('mainAppScreen').classList.remove('hidden');
   checkAndResetDailySpins();
   updateUserDataUI();
+  updateFlashSaleUI();
+  updatePeachCareUI();
   switchTab(1);
 }
+
 function updateUserDataUI() {
   if (!currentUser) return;
   if (!currentUser.inventory) {
@@ -796,15 +1647,22 @@ function updateUserDataUI() {
     }
   }
 }
+
 function switchTab(pageNumber) {
-  for (let i = 1; i <= 4; i++) {
+  for (let i = 1; i <= 5; i++) {
     const page = document.getElementById('page' + i);
     const btn = document.getElementById('navBtn' + i);
     if (page) {
       if (i === pageNumber) {
         page.classList.remove('hidden');
         if (i === 3) loadPublicTrades();
-        if (i === 4) fetchRewardStats();
+        if (i === 4) {
+          updateFlashSaleUI();
+          fetchRewardStats();
+        }
+        if (i === 5) {
+          updatePeachCareUI();
+        }
       } else {
         page.classList.add('hidden');
       }
@@ -818,6 +1676,7 @@ function switchTab(pageNumber) {
     }
   }
 }
+
 let isShaking = false;
 function lacQueNguyenLieu() {
   if (isShaking) return;
@@ -840,24 +1699,18 @@ function lacQueNguyenLieu() {
     const rand = Math.random();
     let wonItemKey = 'laDong';
     let wonItemName = 'Lá dong';
-    if (rand < 0.05) {
-      // 5% ra Thịt ba chỉ
-      wonItemKey = 'thitBaChi'; wonItemName = 'Thịt ba chỉ (Hiếm!)';
+    if (rand < 0.02) {
+      wonItemKey = 'thitBaChi'; wonItemName = 'Thịt ba chỉ (Hiếm)';
       launchFireworks();
-    } else if (rand < 0.15) {
-      // 10% ra Đỗ xanh
+    } else if (rand < 0.12) {
       wonItemKey = 'doXanh'; wonItemName = 'Đỗ xanh';
-    } else if (rand < 0.35) {
-      // 20% ra Dây lạt
+    } else if (rand < 0.32) {
       wonItemKey = 'dayLat'; wonItemName = 'Dây lạt';
-    } else if (rand < 0.50) {
-      // 15% ra Hạt tiêu
+    } else if (rand < 0.47) {
       wonItemKey = 'hatTieu'; wonItemName = 'Hạt tiêu';
-    } else if (rand < 0.65) {
-      // 15% ra Gạo nếp
+    } else if (rand < 0.62) {
       wonItemKey = 'gaoNep'; wonItemName = 'Gạo nếp';
     } else {
-      // 35% còn lại ra Lá dong
       wonItemKey = 'laDong'; wonItemName = 'Lá dong';
     }
     if (!currentUser.inventory) currentUser.inventory = {};
@@ -888,6 +1741,7 @@ function lacQueNguyenLieu() {
     isShaking = false;
   }, 400);
 }
+
 let isCooking = false;
 async function nauBanhChung() {
   if (isCooking) return;
@@ -935,11 +1789,12 @@ async function nauBanhChung() {
         banhChung: currentUser.banhChung,
         time: getCurrentDateTime()
       });
-      showAlert("Nấu Bánh Thành Công!", "<img src='https://files.catbox.moe/y1v1qh.webp' class='w-32 h-32 mx-auto rounded-xl object-cover my-2 shadow-lg border border-tetGold/40'><br>Tuyệt vời! Bạn đã gói thành công 1 chiếc Bánh Chưng truyền thống thơm ngon.", true);
+      showAlert("Nấu Bánh Thành Công!", "<img src='https://files.catbox.moe/y1v1qh.webp' class='w-32 h-32 mx-auto rounded-xl object-cover my-2 shadow-lg border border-tetGold/40'><br>Tuyệt vời! Bạn đã nấu thành công 1 chiếc Bánh Chưng truyền thống thơm ngon.", true);
       try { document.getElementById('soundWin').play(); } catch(e){}
     }
   }, 50);
 }
+
 async function createTradeOffer() {
   const need = document.getElementById('tradeNeed').value;
   const give = document.getElementById('tradeGive').value;
@@ -984,6 +1839,7 @@ async function createTradeOffer() {
     showAlert("Lỗi Kết Nối", "Không thể kết nối đến máy chủ Google Sheets!", false);
   }
 }
+
 async function loadPublicTrades() {
   const listEl = document.getElementById('publicTradesList');
   if (!listEl) return;
@@ -1028,6 +1884,7 @@ async function loadPublicTrades() {
     listEl.innerHTML = '<p class="text-center text-amber-200/60 py-4 italic">Không thể tải danh sách giao dịch.</p>';
   }
 }
+
 function resolveTradeExpiry(trade) {
   if (trade.expiry) {
     const numExp = Number(trade.expiry);
@@ -1050,6 +1907,7 @@ function resolveTradeExpiry(trade) {
   localStorage.setItem(cacheKey, String(fallbackExp));
   return fallbackExp;
 }
+
 function formatTradeRemaining(diffMs) {
   if (isNaN(diffMs) || diffMs <= 0) return "00:00:00";
   const totalSec = Math.floor(diffMs / 1000);
@@ -1059,6 +1917,7 @@ function formatTradeRemaining(diffMs) {
   const pad = n => n.toString().padStart(2, "0");
   return `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
 }
+
 function updateTradeCountdowns() {
   const els = document.querySelectorAll('.trade-countdown');
   if (!els.length) return;
@@ -1091,6 +1950,7 @@ function updateTradeCountdowns() {
     }
   }
 }
+
 function confirmExecuteTrade(code, needItem, giveItem, expiryTs) {
   if (expiryTs && Date.now() >= Number(expiryTs)) {
     showAlert("Yêu Cầu Đã Hết Hạn", "Yêu cầu trao đổi này đã quá thời hạn 24 giờ nên không thể thực hiện giao dịch!", false);
@@ -1112,6 +1972,7 @@ function confirmExecuteTrade(code, needItem, giveItem, expiryTs) {
     executeTradeByCodeDirect(code, needItem, giveItem);
   });
 }
+
 async function executeTradeByCodeDirect(code, needItem, giveItem) {
   try {
     const response = await fetch(SCRIPT_URL, {
@@ -1134,6 +1995,7 @@ async function executeTradeByCodeDirect(code, needItem, giveItem) {
     showAlert("Lỗi Kết Nối", "Không thể kết nối đến máy chủ Google Sheets!", false);
   }
 }
+
 function confirmDeleteTrade(code) {
   showConfirm("Xác Nhận Xóa Yêu Cầu", `Bạn có chắc chắn muốn xóa yêu cầu trao đổi này (Mã: <b>${code}</b>) không?`, () => {
     executeDeleteTrade(code);
@@ -1158,6 +2020,7 @@ async function executeDeleteTrade(code) {
     showAlert("Lỗi Kết Nối", "Không thể kết nối đến Google Sheets để xóa yêu cầu!", false);
   }
 }
+
 async function executeTradeByCode() {
   const code = document.getElementById('inputTradeCode').value.trim().toUpperCase();
   if (code.length !== 6) {
@@ -1189,27 +2052,38 @@ async function executeTradeByCode() {
     showAlert("Lỗi Kết Nối", "Không thể kiểm tra mã giao dịch!", false);
   }
 }
+
 async function fetchRewardStats() {
   try {
-    const res = await fetch(`${SCRIPT_URL}?action=getRewardStats`);
+    const res = await fetch(`${SCRIPT_URL}?action=getRewardStats&_t=${Date.now()}`);
     const data = await res.json();
     if (data && data.stats) {
       for (const [key, cfg] of Object.entries(REWARD_CONFIG)) {
-        const redeemedCount = data.stats[key] || 0;
-        const remaining = Math.max(0, cfg.maxGlobal - redeemedCount);
-        const el = document.getElementById('stock_' + key);
-        if (el) el.innerText = remaining;
+        const serverRedeemed = Number(data.stats[key] || 0);
+        const localRedeemed = Number(globalRewardRedeemedCounts[key] || 0);
+        const mergedRedeemed = Math.max(serverRedeemed, localRedeemed);
+        globalRewardRedeemedCounts[key] = mergedRedeemed;
+
+        const serverSale = (data.saleStats && data.saleStats[key] !== undefined) ? Number(data.saleStats[key] || 0) : 0;
+        const localSale = Number(flashSaleRedeemedCounts[key] || 0);
+        flashSaleRedeemedCounts[key] = Math.max(serverSale, localSale, mergedRedeemed);
       }
+      localStorage.setItem('tet_global_reward_counts', JSON.stringify(globalRewardRedeemedCounts));
+      localStorage.setItem('tet_flash_sale_counts', JSON.stringify(flashSaleRedeemedCounts));
+      updateFlashSaleUI();
     }
   } catch(e) {
     console.error("Không thể tải tồn kho quà tặng:", e);
   }
 }
+
 async function redeemReward(type) {
   const inv = currentUser.inventory || {};
   let errorMsg = "";
   let confirmText = "";
   let successMsg = "";
+  let requiredBanhCost = 0;
+  let usedFlashSale = false;
 
   if (type === 'spin_laDong') {
     if ((inv.laDong || 0) < 5) {
@@ -1217,6 +2091,13 @@ async function redeemReward(type) {
     } else {
       confirmText = "Bạn có chắc chắn muốn dùng <b>5 Lá dong</b> để đổi lấy <b>2 Lượt lắc quẻ</b> không?";
       successMsg = "Đổi thành công 2 lượt lắc quẻ (trừ 5 lá dong)!";
+    }
+  } else if (type === 'spin_hatTieu') {
+    if ((inv.hatTieu || 0) < 5) {
+      errorMsg = "Bạn cần 5 hạt tiêu để đổi 2 lượt lắc quẻ!";
+    } else {
+      confirmText = "Bạn có chắc chắn muốn dùng <b>5 Hạt tiêu</b> để đổi lấy <b>2 Lượt lắc quẻ</b> không?";
+      successMsg = "Đổi thành công 2 lượt lắc quẻ (trừ 5 hạt tiêu)!";
     }
   } else if (type === 'spin_dayLat') {
     if ((inv.dayLat || 0) < 5) {
@@ -1235,28 +2116,45 @@ async function redeemReward(type) {
   } else {
     const cfg = REWARD_CONFIG[type];
     if (cfg) {
-      const requiredBanh = cfg.requiredBanh;
-      if ((currentUser.banhChung || 0) < requiredBanh) {
-        errorMsg = `Bạn cần ${requiredBanh} bánh chưng để đổi ${cfg.name}!`;
-      } else {
-        if (!currentUser.redeemedRewards) currentUser.redeemedRewards = {};
-        const userRedeemedCount = currentUser.redeemedRewards[type] || 0;
-        if (userRedeemedCount >= cfg.maxPerUser) {
-          errorMsg = `Bạn đã đạt giới hạn tối đa (${cfg.maxPerUser} giải) cho tài khoản của bạn đối với phần quà này!`;
+      await fetchRewardStats();
+      const activeSale = isFlashSaleActive();
+      const saleItem = FLASH_SALE_CONFIG.items[type];
+      const remSale = activeSale ? getRemainingSaleStock(type) : 0;
+      const remGlobal = getRemainingGlobalStock(type);
+
+      if (!currentUser.redeemedRewards) currentUser.redeemedRewards = {};
+      const userRedeemedCount = currentUser.redeemedRewards[type] || 0;
+
+      if (userRedeemedCount >= cfg.maxPerUser) {
+        errorMsg = `Bạn đã đạt giới hạn tối đa (${cfg.maxPerUser} giải) cho tài khoản của bạn đối với phần quà này!`;
+      } else if (remGlobal <= 0) {
+        errorMsg = `Rất tiếc! Phần quà ${cfg.name} đã hết toàn bộ số lượng trong chương trình!`;
+      } else if (activeSale && saleItem && remSale > 0) {
+        requiredBanhCost = saleItem.saleBanh;
+        usedFlashSale = true;
+        if ((currentUser.banhChung || 0) < requiredBanhCost) {
+          errorMsg = `Bạn cần ${requiredBanhCost} bánh chưng (Giá Flash Sale) để đổi ${cfg.name}!`;
         } else {
-          try {
-            const res = await fetch(`${SCRIPT_URL}?action=getRewardStats`);
-            const data = await res.json();
-            const currentGlobal = (data && data.stats && data.stats[type]) || 0;
-            if (currentGlobal >= cfg.maxGlobal) {
-              errorMsg = `Rất tiếc! Phần quà ${cfg.name} đã hết toàn bộ số lượng trong chương trình!`;
-            } else {
-              confirmText = `Bạn có chắc chắn muốn dùng <b>${requiredBanh} Bánh chưng</b> để đổi lấy <b>${cfg.name}</b> không?`;
-              successMsg = `Đổi thành công ${cfg.name}!`;
-            }
-          } catch(err) {
-            errorMsg = "Lỗi kết nối máy chủ khi kiểm tra tồn kho quà tặng!";
-          }
+          confirmText = `Bạn có chắc chắn muốn dùng <b>${requiredBanhCost} Bánh chưng</b> (Ưu đãi Flash Sale) để đổi lấy <b>${cfg.name}</b> không?`;
+          successMsg = `Đổi thành công ${cfg.name} với giá ưu đãi Flash Sale!`;
+        }
+      } else if (activeSale && saleItem && remSale <= 0) {
+        requiredBanhCost = cfg.requiredBanh;
+        usedFlashSale = false;
+        if ((currentUser.banhChung || 0) < requiredBanhCost) {
+          errorMsg = `Hiện tại phần quà này đã hết số lượng sale! Yêu cầu gốc là ${requiredBanhCost} bánh chưng nhưng bạn chưa đủ bánh để đổi ${cfg.name}.`;
+        } else {
+          confirmText = `Hiện tại phần quà này đã hết số lượng sale, bạn có muốn đổi <b>${cfg.name}</b> với yêu cầu gốc là <b>${requiredBanhCost} Bánh chưng</b> không?`;
+          successMsg = `Đổi thành công ${cfg.name} (yêu cầu gốc ${requiredBanhCost} bánh chưng)!`;
+        }
+      } else {
+        requiredBanhCost = cfg.requiredBanh;
+        usedFlashSale = false;
+        if ((currentUser.banhChung || 0) < requiredBanhCost) {
+          errorMsg = `Bạn cần ${requiredBanhCost} bánh chưng để đổi ${cfg.name}!`;
+        } else {
+          confirmText = `Bạn có chắc chắn muốn dùng <b>${requiredBanhCost} Bánh chưng</b> để đổi lấy <b>${cfg.name}</b> không?`;
+          successMsg = `Đổi thành công ${cfg.name}!`;
         }
       }
     }
@@ -1273,6 +2171,10 @@ async function redeemReward(type) {
       if ((curInv.laDong || 0) < 5) return;
       curInv.laDong -= 5;
       currentUser.freeSpins += 2;
+    } else if (type === 'spin_hatTieu') {
+      if ((curInv.hatTieu || 0) < 5) return;
+      curInv.hatTieu -= 5;
+      currentUser.freeSpins += 2;
     } else if (type === 'spin_dayLat') {
       if ((curInv.dayLat || 0) < 5) return;
       curInv.dayLat -= 5;
@@ -1283,13 +2185,27 @@ async function redeemReward(type) {
       currentUser.freeSpins += 5;
     } else {
       const cfg = REWARD_CONFIG[type];
-      if (!cfg || (currentUser.banhChung || 0) < cfg.requiredBanh) return;
-      currentUser.banhChung -= cfg.requiredBanh;
+      if (!cfg || (currentUser.banhChung || 0) < requiredBanhCost) return;
+      if (getRemainingGlobalStock(type) <= 0) {
+        showAlert("Đã Hết Quà", `Rất tiếc! Phần quà ${cfg.name} vừa hết số lượng.`, false);
+        updateFlashSaleUI();
+        return;
+      }
+      currentUser.banhChung -= requiredBanhCost;
       if (!currentUser.redeemedRewards) currentUser.redeemedRewards = {};
       currentUser.redeemedRewards[type] = (currentUser.redeemedRewards[type] || 0) + 1;
+
+      globalRewardRedeemedCounts[type] = (Number(globalRewardRedeemedCounts[type] || 0)) + 1;
+      localStorage.setItem('tet_global_reward_counts', JSON.stringify(globalRewardRedeemedCounts));
+
+      if (usedFlashSale) {
+        flashSaleRedeemedCounts[type] = (Number(flashSaleRedeemedCounts[type] || 0)) + 1;
+        localStorage.setItem('tet_flash_sale_counts', JSON.stringify(flashSaleRedeemedCounts));
+      }
     }
 
     updateUserDataUI();
+    updateFlashSaleUI();
     localStorage.setItem('tet_user_' + currentUser.phone, JSON.stringify(currentUser));
     localStorage.setItem('tet_current_user', JSON.stringify(currentUser));
     
@@ -1297,6 +2213,8 @@ async function redeemReward(type) {
       phone: currentUser.phone,
       zaloName: currentUser.zaloName,
       rewardType: type,
+      usedFlashSale: usedFlashSale,
+      banhCost: requiredBanhCost,
       inventory: currentUser.inventory,
       freeSpins: currentUser.freeSpins,
       banhChung: currentUser.banhChung,
@@ -1307,14 +2225,107 @@ async function redeemReward(type) {
     showAlert("Đổi Thưởng Thành Công", successMsg, true);
   });
 }
+
+// ==========================================
+// NHẬP GIFTCODE TỰ ĐỘNG CỘNG BÁNH & LƯỢT LẮC
+// ==========================================
+async function redeemGiftcode() {
+  if (!currentUser) return;
+  const inputEl = document.getElementById('profileGiftcodeInput');
+  const msgEl = document.getElementById('giftcodeMessage');
+  const btnEl = document.getElementById('btnRedeemGiftcode');
+  if (!inputEl || !msgEl || !btnEl) return;
+
+  const code = inputEl.value.trim().toUpperCase();
+  if (!code) {
+    msgEl.className = "mt-2 text-center text-[11px] font-semibold text-red-300";
+    msgEl.innerText = "Vui lòng nhập mã Giftcode!";
+    return;
+  }
+
+  if (!Array.isArray(currentUser.usedGiftcodes)) {
+    currentUser.usedGiftcodes = [];
+  }
+  if (currentUser.usedGiftcodes.includes(code)) {
+    msgEl.className = "mt-2 text-center text-[11px] font-semibold text-red-300";
+    msgEl.innerText = "Bạn đã sử dụng mã Giftcode này rồi!";
+    return;
+  }
+
+  btnEl.disabled = true;
+  btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+  msgEl.className = "mt-2 text-center text-[11px] font-semibold text-amber-200";
+  msgEl.innerText = "Đang kiểm tra mã...";
+
+  try {
+    const response = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        sheetIndex: 7,
+        action: "redeemGiftcode",
+        code: code,
+        phone: currentUser.phone,
+        zaloName: currentUser.zaloName,
+        time: getCurrentDateTime()
+      })
+    });
+    const res = await response.json();
+
+    if (res && res.status === "success") {
+      const addBanh = Number(res.addBanh || 0);
+      const addSpins = Number(res.addSpins || 0);
+
+      currentUser.banhChung = Number(currentUser.banhChung || 0) + addBanh;
+      currentUser.freeSpins = Number(currentUser.freeSpins || 0) + addSpins;
+      if (!currentUser.usedGiftcodes.includes(code)) {
+        currentUser.usedGiftcodes.push(code);
+      }
+
+      localStorage.setItem('tet_user_' + currentUser.phone, JSON.stringify(currentUser));
+      localStorage.setItem('tet_current_user', JSON.stringify(currentUser));
+
+      updateUserDataUI();
+      inputEl.value = "";
+      msgEl.className = "mt-2 text-center text-[11px] font-semibold text-emerald-300";
+
+      const rewardParts = [];
+      if (addBanh > 0) rewardParts.push(`+${addBanh} Bánh chưng`);
+      if (addSpins > 0) rewardParts.push(`+${addSpins} Lượt lắc`);
+      const rewardSummary = rewardParts.length > 0 ? rewardParts.join(" và ") : "quà tặng";
+      msgEl.innerText = `Nhập mã thành công! Nhận ${rewardSummary}.`;
+
+      launchFireworks();
+      showAlert(
+        "Nhập Giftcode Thành Công!",
+        `Chúc mừng bạn đã nhập thành công mã <b class="text-tetGold num-clean">${code}</b>!<br>Phần thưởng nhận được: <b class="text-emerald-300 num-clean">${rewardSummary}</b>.`,
+        true
+      );
+    } else {
+      msgEl.className = "mt-2 text-center text-[11px] font-semibold text-red-300";
+      msgEl.innerText = (res && res.message) ? res.message : "Mã Giftcode không hợp lệ hoặc đã hết lượt sử dụng!";
+    }
+  } catch (err) {
+    msgEl.className = "mt-2 text-center text-[11px] font-semibold text-red-300";
+    msgEl.innerText = "Lỗi kết nối máy chủ khi kiểm tra mã!";
+  } finally {
+    btnEl.disabled = false;
+    btnEl.innerText = "Nhận quà";
+  }
+}
+
 function openProfileModal() {
   updateUserDataUI();
+  const gcMsg = document.getElementById('giftcodeMessage');
+  if (gcMsg) gcMsg.innerText = "";
   document.getElementById('profileModal').classList.remove('hidden');
   fetchLeaderboard();
 }
+
 function closeProfileModal() {
   document.getElementById('profileModal').classList.add('hidden');
 }
+
 async function fetchLeaderboard() {
   const lbEl = document.getElementById('leaderboardContent');
   lbEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-tetGold"></i> Đang tải xếp hạng...`;
@@ -1334,6 +2345,7 @@ async function fetchLeaderboard() {
     lbEl.innerHTML = `Hạng của bạn: <b class="text-tetGold">#1</b>`;
   }
 }
+
 async function syncToSheet(sheetIndex, payload) {
   try {
     await fetch(SCRIPT_URL, {
@@ -1346,6 +2358,7 @@ async function syncToSheet(sheetIndex, payload) {
     console.error("Lỗi đồng bộ Google Sheets:", err);
   }
 }
+
 function showAlert(title, desc, isSuccess) {
   const iconEl = document.getElementById('alertIcon');
   if (isSuccess) {
@@ -1358,6 +2371,7 @@ function showAlert(title, desc, isSuccess) {
   document.getElementById('alertButtons').innerHTML = `<button onclick="closeAlertModal()" class="w-full py-2.5 btn-gold-modern rounded-xl text-xs">Đồng ý</button>`;
   document.getElementById('alertModal').classList.remove('hidden');
 }
+
 function showConfirm(title, desc, onYes) {
   const iconEl = document.getElementById('alertIcon');
   iconEl.innerHTML = '<i class="fa-solid fa-circle-question text-tetGold text-3xl"></i>';
@@ -1373,20 +2387,24 @@ function showConfirm(title, desc, onYes) {
     onYes();
   };
 }
+
 function getIngredientKeyByName(name) {
   for (const [k, v] of Object.entries(ITEMS_DEF)) {
     if (v.name === name) return k;
   }
   return 'laDong';
 }
+
 function getCurrentDateTime() {
   const now = new Date();
   const pad = n => n.toString().padStart(2, "0");
   return `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} - ${pad(now.getDate())}/${pad(now.getMonth()+1)}/${now.getFullYear()}`;
 }
+
 function closeAlertModal() {
   document.getElementById('alertModal').classList.add('hidden');
 }
+
 function copyTradeCode(code, el) {
   const finishCopy = () => {
     const badge = el ? el.querySelector('.copy-badge') : null;
@@ -1408,6 +2426,7 @@ function copyTradeCode(code, el) {
     finishCopy();
   }
 }
+
 function fallbackCopyText(text) {
   const tempInput = document.createElement('input');
   tempInput.value = text;
@@ -1417,9 +2436,11 @@ function fallbackCopyText(text) {
   try { document.execCommand('copy'); } catch (e) {}
   document.body.removeChild(tempInput);
 }
+
 function closeResultModal() {
   document.getElementById('resultModal').classList.add('hidden');
 }
+
 function toggleMusic() {
   const audio = document.getElementById("bgMusic");
   const icon = document.getElementById("musicIcon");
@@ -1431,6 +2452,7 @@ function toggleMusic() {
     icon.className = "fa-solid fa-volume-xmark";
   }
 }
+
 const canvas = document.getElementById("canvasAmbience");
 const ctx = canvas.getContext("2d", { alpha: true });
 let particles = [];
