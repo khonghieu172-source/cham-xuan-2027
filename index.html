@@ -442,7 +442,7 @@ input, select, textarea {
             <i class="fa-solid fa-bolt text-amber-300 animate-pulse"></i>
           </div>
           <div id="flashSaleScheduleText" class="text-xs font-bold text-amber-100 mt-1 num-clean">
-            01:00 - 02:00 ngày 04/12/2026
+            00:10 - 00:40 ngày 12/12/2026
           </div>
           <div id="flashSaleStatusLabel" class="text-[11px] text-amber-200/90 mt-2 font-semibold">
             Bắt đầu sau:
@@ -886,16 +886,16 @@ const REWARD_CONFIG = {
 };
 
 const FLASH_SALE_CONFIG = {
-  scheduleLabel: "01:00 - 02:00 ngày 04/12/2026",
+  scheduleLabel: "00:10 - 00:40 ngày 12/12/2026",
   previewDaysBefore: 5,
-  startTime: new Date(2026, 11, 4, 1, 0, 0).getTime(),
-  endTime: new Date(2026, 11, 4, 2, 0, 0).getTime(),
+  startTime: new Date(2026, 11, 12, 0, 10, 0).getTime(),
+  endTime: new Date(2026, 11, 12, 0, 40, 0).getTime(),
   items: {
     cash_999:   { saleBanh: 5,  maxSaleStock: 5 },
     cash_2027:  { saleBanh: 10, maxSaleStock: 2 },
     cash_5000:  { saleBanh: 15, maxSaleStock: 1 },
-    cash_10000: { saleBanh: 25, maxSaleStock: 1 },
-    gift_lich:  { saleBanh: 35, maxSaleStock: 1 }
+    // cash_10000: { saleBanh: 25, maxSaleStock: 1 },
+    // gift_lich:  { saleBanh: 35, maxSaleStock: 1 }
   }
 };
 
