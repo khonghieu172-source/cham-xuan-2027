@@ -886,15 +886,15 @@ const REWARD_CONFIG = {
 };
 
 const FLASH_SALE_CONFIG = {
-  scheduleLabel: "00:10 - 00:40 ngày 12/12/2026",
+  scheduleLabel: "20:00 - 20:30 ngày 12/12/2026",
   previewDaysBefore: 5,
-  startTime: new Date(2026, 11, 12, 0, 10, 0).getTime(),
-  endTime: new Date(2026, 11, 12, 0, 40, 0).getTime(),
+  startTime: new Date(2026, 11, 12, 20, 0, 0).getTime(),
+  endTime: new Date(2026, 11, 12, 20, 30, 0).getTime(),
   items: {
-    cash_999:   { saleBanh: 5,  maxSaleStock: 5 },
+    cash_999:   { saleBanh: 5,  maxSaleStock: 10 },
     cash_2027:  { saleBanh: 10, maxSaleStock: 2 },
-    cash_5000:  { saleBanh: 15, maxSaleStock: 2 },
-    // cash_10000: { saleBanh: 25, maxSaleStock: 1 },
+    // cash_5000:  { saleBanh: 15, maxSaleStock: 2 },
+    cash_10000: { saleBanh: 45, maxSaleStock: 1 },
     // gift_lich:  { saleBanh: 35, maxSaleStock: 1 }
   }
 };
