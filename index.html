@@ -851,6 +851,31 @@ input, select, textarea {
     </div>
   </div>
 
+  <!-- MODAL NHẬP SỐ ĐIỆN THOẠI MOMO NHẬN THƯỞNG -->
+  <div id="momoRedeemModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-gradient-to-b from-[#850d16] to-[#4d050b] border border-tetGold/60 rounded-3xl w-full max-w-xs p-6 text-center animate-popup shadow-2xl relative">
+      <button onclick="closeMomoRedeemModal()" id="btnCloseMomoModal" class="absolute top-4 right-5 text-amber-200/80 hover:text-white text-xl transition"><i class="fa-solid fa-xmark"></i></button>
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-[#a50064] border border-pink-300/50 flex items-center justify-center text-white font-extrabold text-sm tracking-tight shadow-lg mb-2.5">
+        mo<br>mo
+      </div>
+      <div class="pb-2 mb-3 border-b border-tetGold/30">
+        <h3 class="font-heading text-xl font-bold text-tetGold">Nhận Thưởng Qua MoMo</h3>
+      </div>
+      <p class="text-xs text-amber-100 mb-3 leading-relaxed" id="momoModalRewardDesc">
+        Đổi <b class="text-tetGold">Tiền mặt 999đ</b>
+      </p>
+      <div class="text-left mb-3">
+        <label class="block text-[11px] font-semibold text-amber-200 mb-1">Số điện thoại ví MoMo nhận tiền:</label>
+        <input type="tel" id="momoPhoneInput" maxlength="11" placeholder="Nhập SĐT MoMo (10 số)..." class="w-full bg-red-950/60 border border-tetGold/50 rounded-xl px-3.5 py-2.5 text-white placeholder-amber-200/40 text-center font-classic-num tracking-wider focus:outline-none focus:border-tetGold transition">
+      </div>
+      <div id="momoRedeemStatus" class="text-[11px] font-semibold min-h-[18px] mb-3 text-amber-200"></div>
+      <div class="flex space-x-3">
+        <button onclick="closeMomoRedeemModal()" id="btnCancelMomoRedeem" class="flex-1 py-2.5 bg-slate-700 hover:bg-slate-600 text-white font-bold rounded-xl text-xs shadow">Hủy</button>
+        <button onclick="submitMomoRewardRedeem()" id="btnConfirmMomoRedeem" class="flex-1 py-2.5 btn-gold-modern rounded-xl text-xs">Nhận tiền</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL THÔNG BÁO / XÁC NHẬN -->
   <div id="alertModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-gradient-to-b from-[#850d16] to-[#4d050b] border border-tetGold/60 rounded-3xl w-full max-w-xs p-6 text-center animate-popup shadow-2xl relative">
@@ -878,11 +903,11 @@ const ITEMS_DEF = {
   hatTieu: { name: "Hạt tiêu" }
 };
 const REWARD_CONFIG = {
-  cash_999:   { name: "Tiền mặt 999đ", maxGlobal: 20, maxPerUser: 2, requiredBanh: 10 },
-  cash_2027:  { name: "Tiền mặt 2.027đ", maxGlobal: 10, maxPerUser: 1, requiredBanh: 20 },
-  cash_5000:  { name: "Tiền mặt 5.000đ", maxGlobal: 2, maxPerUser: 1, requiredBanh: 30 },
-  cash_10000: { name: "Tiền mặt 10.000đ", maxGlobal: 1, maxPerUser: 1, requiredBanh: 50 },
-  gift_lich:  { name: "Lịch Tết 2027", maxGlobal: 1, maxPerUser: 1, requiredBanh: 70 }
+  cash_999:   { name: "Tiền mặt 999đ", cashAmount: 999, maxGlobal: 20, maxPerUser: 2, requiredBanh: 10 },
+  cash_2027:  { name: "Tiền mặt 2.027đ", cashAmount: 2027, maxGlobal: 10, maxPerUser: 1, requiredBanh: 20 },
+  cash_5000:  { name: "Tiền mặt 5.000đ", cashAmount: 5000, maxGlobal: 2, maxPerUser: 1, requiredBanh: 30 },
+  cash_10000: { name: "Tiền mặt 10.000đ", cashAmount: 10000, maxGlobal: 1, maxPerUser: 1, requiredBanh: 50 },
+  gift_lich:  { name: "Lịch Tết 2027", cashAmount: 0, maxGlobal: 1, maxPerUser: 1, requiredBanh: 70 }
 };
 
 const FLASH_SALE_CONFIG = {
@@ -2077,6 +2102,145 @@ async function fetchRewardStats() {
   }
 }
 
+let pendingMomoRedeemContext = null;
+
+function openMomoRedeemModal(ctx) {
+  pendingMomoRedeemContext = ctx;
+  const modal = document.getElementById('momoRedeemModal');
+  const descEl = document.getElementById('momoModalRewardDesc');
+  const inputEl = document.getElementById('momoPhoneInput');
+  const statusEl = document.getElementById('momoRedeemStatus');
+  const btnConfirm = document.getElementById('btnConfirmMomoRedeem');
+  const btnCancel = document.getElementById('btnCancelMomoRedeem');
+  const btnClose = document.getElementById('btnCloseMomoModal');
+
+  if (descEl) {
+    const saleTag = ctx.usedFlashSale ? ' <span class="text-amber-300">(Flash Sale)</span>' : '';
+    descEl.innerHTML = `Đổi <b class="text-tetGold">${ctx.rewardName}</b>${saleTag}<br><span class="text-[11px] text-amber-200/90">Sử dụng: <b class="num-clean text-white">${ctx.requiredBanhCost} Bánh chưng</b></span>`;
+  }
+  if (inputEl) {
+    inputEl.value = currentUser && currentUser.phone ? currentUser.phone : '';
+    inputEl.disabled = false;
+  }
+  if (statusEl) {
+    statusEl.className = "text-[11px] font-semibold min-h-[18px] mb-3 text-amber-200";
+    statusEl.innerText = "";
+  }
+  if (btnConfirm) {
+    btnConfirm.disabled = false;
+    btnConfirm.innerText = "Nhận tiền";
+  }
+  if (btnCancel) btnCancel.disabled = false;
+  if (btnClose) btnClose.disabled = false;
+
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closeMomoRedeemModal() {
+  const modal = document.getElementById('momoRedeemModal');
+  if (modal) modal.classList.add('hidden');
+  pendingMomoRedeemContext = null;
+}
+
+async function submitMomoRewardRedeem() {
+  if (!currentUser || !pendingMomoRedeemContext) return;
+  const inputEl = document.getElementById('momoPhoneInput');
+  const statusEl = document.getElementById('momoRedeemStatus');
+  const btnConfirm = document.getElementById('btnConfirmMomoRedeem');
+  const btnCancel = document.getElementById('btnCancelMomoRedeem');
+  const btnClose = document.getElementById('btnCloseMomoModal');
+
+  const momoPhone = normalizePhone(inputEl.value.trim());
+  if (!/^0[0-9]{9}$/.test(momoPhone)) {
+    statusEl.className = "text-[11px] font-semibold min-h-[18px] mb-3 text-red-300";
+    statusEl.innerText = "Vui lòng nhập đúng số điện thoại MoMo gồm 10 chữ số!";
+    return;
+  }
+
+  const ctx = pendingMomoRedeemContext;
+  const cfg = REWARD_CONFIG[ctx.type];
+  if (!cfg || (currentUser.banhChung || 0) < ctx.requiredBanhCost) {
+    statusEl.className = "text-[11px] font-semibold min-h-[18px] mb-3 text-red-300";
+    statusEl.innerText = "Số bánh chưng hiện tại không đủ để thực hiện đổi thưởng!";
+    return;
+  }
+
+  inputEl.disabled = true;
+  btnConfirm.disabled = true;
+  btnCancel.disabled = true;
+  btnClose.disabled = true;
+  btnConfirm.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang chuyển...';
+  statusEl.className = "text-[11px] font-semibold min-h-[18px] mb-3 text-amber-200";
+  statusEl.innerText = "Đang chuyển tiền về MoMo và gửi email xác nhận...";
+
+  try {
+    const response = await fetch(SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        sheetIndex: 5,
+        action: "redeem_momo",
+        phone: currentUser.phone,
+        zaloName: currentUser.zaloName,
+        momoPhone: momoPhone,
+        rewardType: ctx.type,
+        rewardName: ctx.rewardName,
+        rewardAmount: cfg.cashAmount,
+        usedFlashSale: ctx.usedFlashSale,
+        banhCost: ctx.requiredBanhCost,
+        time: getCurrentDateTime()
+      })
+    });
+    const res = await response.json();
+
+    if (res && res.success) {
+      currentUser.banhChung = Math.max(0, Number(currentUser.banhChung || 0) - ctx.requiredBanhCost);
+      if (!currentUser.redeemedRewards) currentUser.redeemedRewards = {};
+      currentUser.redeemedRewards[ctx.type] = (currentUser.redeemedRewards[ctx.type] || 0) + 1;
+
+      globalRewardRedeemedCounts[ctx.type] = (Number(globalRewardRedeemedCounts[ctx.type] || 0)) + 1;
+      localStorage.setItem('tet_global_reward_counts', JSON.stringify(globalRewardRedeemedCounts));
+
+      if (ctx.usedFlashSale) {
+        flashSaleRedeemedCounts[ctx.type] = (Number(flashSaleRedeemedCounts[ctx.type] || 0)) + 1;
+        localStorage.setItem('tet_flash_sale_counts', JSON.stringify(flashSaleRedeemedCounts));
+      }
+
+      updateUserDataUI();
+      updateFlashSaleUI();
+      localStorage.setItem('tet_user_' + currentUser.phone, JSON.stringify(currentUser));
+      localStorage.setItem('tet_current_user', JSON.stringify(currentUser));
+
+      closeMomoRedeemModal();
+      fetchRewardStats();
+      launchFireworks();
+      try { document.getElementById('soundWin').play().catch(() => {}); } catch(e) {}
+
+      showAlert(
+        "Đổi Thưởng Thành Công!",
+        `${res.message || `Đã chuyển thành công <b>${ctx.rewardName}</b> về ví MoMo <b class="num-clean text-tetGold">${momoPhone}</b>!`}<br><span class="text-[11px] text-amber-200">Thông báo chi tiết cũng đã được gửi về email đăng ký của bạn.</span>`,
+        true
+      );
+    } else {
+      inputEl.disabled = false;
+      btnConfirm.disabled = false;
+      btnCancel.disabled = false;
+      btnClose.disabled = false;
+      btnConfirm.innerText = "Thử lại";
+      statusEl.className = "text-[11px] font-semibold min-h-[18px] mb-3 text-red-300";
+      statusEl.innerText = (res && res.message) ? res.message : "Chuyển tiền thất bại. Vui lòng kiểm tra lại SĐT MoMo hoặc email thông báo.";
+    }
+  } catch (err) {
+    inputEl.disabled = false;
+    btnConfirm.disabled = false;
+    btnCancel.disabled = false;
+    btnClose.disabled = false;
+    btnConfirm.innerText = "Thử lại";
+    statusEl.className = "text-[11px] font-semibold min-h-[18px] mb-3 text-red-300";
+    statusEl.innerText = "Lỗi kết nối máy chủ khi thực hiện chuyển thưởng!";
+  }
+}
+
 async function redeemReward(type) {
   const inv = currentUser.inventory || {};
   let errorMsg = "";
@@ -2162,6 +2326,17 @@ async function redeemReward(type) {
 
   if (errorMsg) {
     showAlert("Không Đủ Điều Kiện", errorMsg, false);
+    return;
+  }
+
+  // Nếu là giải tiền mặt -> mở hộp thoại nhập SĐT MoMo nhận thưởng
+  if (REWARD_CONFIG[type] && REWARD_CONFIG[type].cashAmount > 0) {
+    openMomoRedeemModal({
+      type: type,
+      rewardName: REWARD_CONFIG[type].name,
+      requiredBanhCost: requiredBanhCost,
+      usedFlashSale: usedFlashSale
+    });
     return;
   }
 
