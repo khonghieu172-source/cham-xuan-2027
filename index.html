@@ -199,7 +199,7 @@ input, select, textarea {
   <!-- POPUP ẢNH KHI VÀO WEB (KHÔNG VIỀN, NÚT X Ở DƯỚI CÙNG GIỮA) -->
   <div id="promoPopupModal" onclick="if(event.target === this) closePromoPopup()" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[100] hidden flex flex-col items-center justify-center p-4">
     <div class="relative flex flex-col items-center animate-popup max-w-[90vw]">
-      <img src="https://files.catbox.moe/b5c7le.png" alt="Popup thông báo" class="max-h-[75vh] max-w-full w-auto h-auto object-contain select-none" draggable="false">
+      <img src="https://files.catbox.moe/zwxym3.png" alt="Popup thông báo" class="max-h-[75vh] max-w-full w-auto h-auto object-contain select-none" draggable="false">
       <button onclick="closePromoPopup()" aria-label="Đóng popup" class="mt-4 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-black flex items-center justify-center text-xl font-bold shadow-lg transition active:scale-90">
         <i class="fa-solid fa-xmark"></i>
       </button>
@@ -837,7 +837,7 @@ let currentUser = JSON.parse(localStorage.getItem('tet_current_user') || 'null')
 // CẤU HÌNH THỜI GIAN HIỂN THỊ POPUP (00:00 18/12/2026 - 20:00 20/12/2026)
 const PROMO_POPUP_CONFIG = {
   startTime: new Date(2026, 11, 18, 0, 0, 0).getTime(),
-  endTime: new Date(2026, 11, 20, 20, 0, 0).getTime()
+  endTime: new Date(2026, 11, 23, 23, 59, 59).getTime()
 };
 
 function checkAndShowPromoPopup() {
@@ -1293,7 +1293,7 @@ function normalizePhone(input) {
 }
 
 function startCountdownTimer() {
-  const targetDate = new Date(2026, 11, 23, 0, 40, 0).getTime();
+  const targetDate = new Date(2026, 11, 22, 0, 40, 0).getTime();
   const diff = targetDate - Date.now();
   const el = document.getElementById('countdownTimer');
   const lockEl = document.getElementById('lockCountdownText');
