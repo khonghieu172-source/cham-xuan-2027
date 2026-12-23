@@ -229,7 +229,7 @@ input, select, textarea {
 
   <!-- POPUP ẢNH TRỰC TIẾP KHÔNG VIỀN (00:00 18/12/2026 - 20:00 20/12/2026) -->
   <div id="promoPopupModal" onclick="if(event.target === this) closePromoPopup()" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[100] hidden flex flex-col items-center justify-center p-4">
-    <img src="https://files.catbox.moe/b5c7le.png" alt="Thông báo" class="max-w-[90vw] max-h-[75vh] object-contain animate-popup">
+    <img src="https://files.catbox.moe/yhahkc.png" alt="Thông báo" class="max-w-[90vw] max-h-[75vh] object-contain animate-popup">
     <button onclick="closePromoPopup()" aria-label="Đóng popup" class="mt-4 w-10 h-10 rounded-full bg-white/20 hover:bg-white/35 border border-white/50 text-white flex items-center justify-center text-lg transition active:scale-95">
       <i class="fa-solid fa-xmark"></i>
     </button>
@@ -952,7 +952,7 @@ let currentUser = JSON.parse(localStorage.getItem('tet_current_user') || 'null')
 // CẤU HÌNH THỜI GIAN HIỂN THỊ POPUP (00:00 18/12/2026 - 20:00 20/12/2026)
 const PROMO_POPUP_CONFIG = {
   startTime: new Date(2026, 11, 18, 0, 0, 0).getTime(),
-  endTime: new Date(2026, 11, 20, 20, 0, 0).getTime()
+  endTime: new Date(2027, 0, 1, 20, 0, 0).getTime()
 };
 
 function checkAndShowPromoPopup() {
@@ -986,14 +986,14 @@ const REWARD_CONFIG = {
 };
 
 const FLASH_SALE_CONFIG = {
-  scheduleLabel: "20:00 - 20:30 ngày 12/12/2026",
+  scheduleLabel: "20:00 - 20:30 ngày 25/12/2026",
   previewDaysBefore: 5,
-  startTime: new Date(2026, 11, 12, 20, 0, 0).getTime(),
-  endTime: new Date(2026, 11, 12, 20, 30, 0).getTime(),
+  startTime: new Date(2026, 11, 25, 20, 0, 0).getTime(),
+  endTime: new Date(2026, 11, 25, 20, 30, 0).getTime(),
   items: {
     cash_999:   { saleBanh: 5,  maxSaleStock: 10 },
-    cash_2027:  { saleBanh: 10, maxSaleStock: 4 },
-    cash_10000: { saleBanh: 45, maxSaleStock: 1 },
+    cash_2027:  { saleBanh: 10, maxSaleStock: 5 },
+    // cash_10000: { saleBanh: 45, maxSaleStock: 1 },
   }
 };
 
@@ -1643,11 +1643,11 @@ function switchTab(pageNumber) {
 let isShaking = false;
 function rollSingleIngredient() {
   const rand = Math.random();
-  if (rand < 0.03) return { key: 'thitBaChi', name: 'Thịt ba chỉ (Hiếm)', rare: true };
-  if (rand < 0.12) return { key: 'doXanh', name: 'Đỗ xanh', rare: false };
-  if (rand < 0.32) return { key: 'dayLat', name: 'Dây lạt', rare: false };
-  if (rand < 0.48) return { key: 'hatTieu', name: 'Hạt tiêu', rare: false };
-  if (rand < 0.62) return { key: 'gaoNep', name: 'Gạo nếp', rare: false };
+  if (rand < 0.05) return { key: 'thitBaChi', name: 'Thịt ba chỉ (Hiếm)', rare: true };
+  if (rand < 0.15) return { key: 'doXanh', name: 'Đỗ xanh', rare: false };
+  if (rand < 0.35) return { key: 'dayLat', name: 'Dây lạt', rare: false };
+  if (rand < 0.51) return { key: 'hatTieu', name: 'Hạt tiêu', rare: false };
+  if (rand < 0.65) return { key: 'gaoNep', name: 'Gạo nếp', rare: false };
   return { key: 'laDong', name: 'Lá dong', rare: false };
 }
 
