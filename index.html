@@ -110,12 +110,29 @@ input, select, textarea {
   transform: rotate(-14deg);
   pointer-events: none;
 }
+@keyframes btnGoldShimmer {
+  0% { background-position: 180% 0, 0 0; }
+  22% { background-position: -80% 0, 0 0; }
+  100% { background-position: -80% 0, 0 0; }
+}
 .btn-gold-modern {
-  background: linear-gradient(135deg, #ffd166 0%, #ffb703 50%, #fb8500 100%);
+  position: relative;
+  overflow: hidden;
+  background-image:
+    linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.55) 48%, rgba(255, 255, 255, 0.65) 50%, rgba(255, 255, 255, 0.55) 52%, transparent 65%),
+    linear-gradient(135deg, #ffd166 0%, #ffb703 50%, #fb8500 100%);
+  background-size: 250% 100%, 100% 100%;
+  background-repeat: no-repeat;
+  background-position: 180% 0, 0 0;
   color: #4a1c04;
   font-weight: 700;
   box-shadow: 0 4px 15px rgba(255, 183, 3, 0.35);
   transition: all 0.2s ease;
+  animation: btnGoldShimmer 4.5s ease-in-out infinite;
+}
+.btn-gold-modern:disabled {
+  animation: none;
+  background-position: 180% 0, 0 0;
 }
 .btn-gold-modern:hover {
   filter: brightness(1.05);
@@ -123,6 +140,20 @@ input, select, textarea {
 }
 .btn-gold-modern:active {
   transform: scale(0.96);
+}
+@keyframes floatGlow {
+  0%, 100% { transform: translateY(0px); filter: drop-shadow(0 14px 24px rgba(255, 183, 3, 0.22)); }
+  50% { transform: translateY(-6px); filter: drop-shadow(0 20px 30px rgba(255, 183, 3, 0.36)); }
+}
+#queContainer:not(.shaking) {
+  animation: floatGlow 3.2s ease-in-out infinite;
+}
+@keyframes haloSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.que-halo-ring {
+  animation: haloSpin 22s linear infinite;
 }
 @keyframes smoothShake {
   0% { transform: translate3d(0, 0, 0) rotate(0deg); }
@@ -184,7 +215,7 @@ input, select, textarea {
 }
 </style>
 </head>
-<body class="flex flex-col items-center justify-start pb-20 overflow-x-hidden">
+<body class="flex flex-col items-center justify-start pb-24 overflow-x-hidden">
   <audio id="bgMusic" loop autoplay>
     <source src="https://files.catbox.moe/6rk4ed.mp3" type="audio/mpeg">
   </audio>
@@ -196,14 +227,12 @@ input, select, textarea {
   </audio>
   <canvas id="canvasAmbience"></canvas>
 
-  <!-- POPUP ẢNH KHI VÀO WEB (KHÔNG VIỀN, NÚT X Ở DƯỚI CÙNG GIỮA) -->
+  <!-- POPUP ẢNH TRỰC TIẾP KHÔNG VIỀN (00:00 18/12/2026 - 20:00 20/12/2026) -->
   <div id="promoPopupModal" onclick="if(event.target === this) closePromoPopup()" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[100] hidden flex flex-col items-center justify-center p-4">
-    <div class="relative flex flex-col items-center animate-popup max-w-[90vw]">
-      <img src="https://files.catbox.moe/zwxym3.png" alt="Popup thông báo" class="max-h-[75vh] max-w-full w-auto h-auto object-contain select-none" draggable="false">
-      <button onclick="closePromoPopup()" aria-label="Đóng popup" class="mt-4 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-black flex items-center justify-center text-xl font-bold shadow-lg transition active:scale-90">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-    </div>
+    <img src="https://files.catbox.moe/b5c7le.png" alt="Thông báo" class="max-w-[90vw] max-h-[75vh] object-contain animate-popup">
+    <button onclick="closePromoPopup()" aria-label="Đóng popup" class="mt-4 w-10 h-10 rounded-full bg-white/20 hover:bg-white/35 border border-white/50 text-white flex items-center justify-center text-lg transition active:scale-95">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
   </div>
 
   <!-- MÀN HÌNH ĐĂNG KÝ / ĐĂNG NHẬP -->
@@ -282,14 +311,14 @@ input, select, textarea {
     </div>
 
     <!-- Khu vực nội dung các tab -->
-    <div class="flex-1 px-4 py-5 mb-20 overflow-y-auto">
+    <div class="flex-1 px-4 py-5 mb-24 overflow-y-auto">
       
       <!-- TAB 1: LẮC QUẺ -->
       <div id="page1" class="tab-page flex flex-col items-center">
         <h2 class="font-charm text-3xl font-bold text-tetGold mb-2.5 drop-shadow">Lắc Quẻ Nguyên Liệu</h2>
         <p class="text-xs text-amber-100/90 mb-5 text-center italic">Hái lộc đầu xuân, nhận nguyên liệu nấu bánh chưng</p>
         
-        <div class="w-full tet-card rounded-2xl px-4 py-3 mb-7 text-center">
+        <div class="w-full tet-card rounded-2xl px-4 py-3 mb-6 text-center">
           <div class="flex items-center justify-center gap-1.5 text-xs text-amber-100">
             <span>Lượt miễn phí hôm nay:</span>
             <span id="freeSpinsCount" class="num-clean font-bold text-tetGold text-base">10/10</span>
@@ -299,14 +328,102 @@ input, select, textarea {
           </div>
         </div>
 
-        <div class="relative w-36 h-52 mx-auto cursor-pointer my-4" onclick="lacQueNguyenLieu()" id="queContainer">
-          <div class="w-full h-full bg-gradient-to-r from-[#b51d28] via-[#fa4856] to-[#b51d28] rounded-t-lg rounded-b-[45px] border-4 border-[#82141c] shadow-2xl flex items-center justify-center relative overflow-hidden" id="ongQueBody">
-            <div class="absolute top-0 w-full h-6 bg-[#82141c] border-b border-tetGold"></div>
-            <span class="font-charm text-2xl font-bold text-tetGold z-10 drop-shadow">Lắc Quẻ</span>
+        <div class="relative w-48 h-64 mx-auto cursor-pointer my-2 flex items-center justify-center select-none" onclick="lacQueNguyenLieu()" id="queContainer" title="Chạm để lắc quẻ">
+          <div class="absolute inset-0 rounded-full bg-[radial-gradient(circle,rgba(255,209,102,0.16)_0%,rgba(255,107,107,0.05)_48%,transparent_72%)] pointer-events-none"></div>
+
+          <!-- Ống Xăm Sơn Mài Đỏ Vàng 3D -->
+          <div id="ongQueBody" class="relative z-10 w-44 h-60 transition-transform duration-150 active:scale-95">
+            <svg viewBox="0 0 180 240" class="w-full h-full drop-shadow-[0_14px_22px_rgba(20,0,4,0.45)]">
+              <defs>
+                <linearGradient id="tubeRedGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#6e0e16"/>
+                  <stop offset="18%" stop-color="#a8202c"/>
+                  <stop offset="42%" stop-color="#d13845"/>
+                  <stop offset="68%" stop-color="#ad222e"/>
+                  <stop offset="100%" stop-color="#630c13"/>
+                </linearGradient>
+                <linearGradient id="goldRimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#7c4300"/>
+                  <stop offset="22%" stop-color="#f59e0b"/>
+                  <stop offset="48%" stop-color="#fef08a"/>
+                  <stop offset="76%" stop-color="#d97706"/>
+                  <stop offset="100%" stop-color="#693400"/>
+                </linearGradient>
+                <linearGradient id="stickGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#b45309"/>
+                  <stop offset="45%" stop-color="#fde68a"/>
+                  <stop offset="100%" stop-color="#d97706"/>
+                </linearGradient>
+                <radialGradient id="insideDarkGrad" cx="50%" cy="50%" r="55%">
+                  <stop offset="0%" stop-color="#1a0204"/>
+                  <stop offset="100%" stop-color="#4a070d"/>
+                </radialGradient>
+                <!-- Clip giữ phần dưới của các thẻ quẻ nằm gọn bên trong lòng miệng ống -->
+                <clipPath id="sticksInsideClip">
+                  <path d="M40 0 L140 0 L140 66 A50 12 0 0 1 40 66 Z"/>
+                </clipPath>
+              </defs>
+
+              <ellipse cx="90" cy="222" rx="52" ry="9" fill="rgba(18, 0, 3, 0.55)"/>
+
+              <!-- Đế ống -->
+              <path d="M40 206 C40 220, 140 220, 140 206 L136 196 L44 196 Z" fill="url(#goldRimGrad)" stroke="#5c2a00" stroke-width="1"/>
+              <!-- Thân ống -->
+              <path d="M36 68 L42 200 C42 214, 138 214, 138 200 L144 68 Z" fill="url(#tubeRedGrad)" stroke="#ffd166" stroke-width="1.2"/>
+              <!-- Vệt bóng sáng thân ống -->
+              <path d="M62 76 L66 196" stroke="rgba(255,255,255,0.22)" stroke-width="7" stroke-linecap="round"/>
+              <path d="M74 78 L77 195" stroke="rgba(255,255,255,0.10)" stroke-width="3" stroke-linecap="round"/>
+              <!-- Đai vàng trang trí -->
+              <path d="M38 92 Q90 102 142 92" fill="none" stroke="url(#goldRimGrad)" stroke-width="3.5"/>
+              <path d="M41 182 Q90 192 139 182" fill="none" stroke="url(#goldRimGrad)" stroke-width="3.5"/>
+
+              <!-- Khung thoi chữ Lộc -->
+              <g transform="translate(90, 139)">
+                <rect x="-31" y="-31" width="62" height="62" rx="10" transform="rotate(45)" fill="rgba(74,4,10,0.45)" stroke="url(#goldRimGrad)" stroke-width="2.6"/>
+                <rect x="-25" y="-25" width="50" height="50" rx="7" transform="rotate(45)" fill="none" stroke="#fef08a" stroke-width="0.9" opacity="0.7"/>
+                <text x="0" y="9" text-anchor="middle" fill="#fde047" font-family="Charm, serif" font-size="30" font-weight="bold" style="filter: drop-shadow(0 2px 3px rgba(0,0,0,0.55));">Lộc</text>
+              </g>
+              <circle cx="54" cy="139" r="2.2" fill="#fde047" opacity="0.85"/>
+              <circle cx="126" cy="139" r="2.2" fill="#fde047" opacity="0.85"/>
+
+              <!-- Vành miệng ống & lòng ống tối -->
+              <ellipse cx="90" cy="68" rx="55" ry="15" fill="url(#goldRimGrad)" stroke="#693400" stroke-width="1.2"/>
+              <ellipse cx="90" cy="66" rx="48" ry="11" fill="url(#insideDarkGrad)"/>
+
+              <!-- Các thẻ quẻ tre cắm SÂU BÊN TRONG lòng miệng ống -->
+              <g id="fortuneSticks" clip-path="url(#sticksInsideClip)">
+                <g transform="translate(65, 32) rotate(-14)">
+                  <rect x="-4.5" y="0" width="9" height="56" rx="2.5" fill="url(#stickGrad)" stroke="#78350f" stroke-width="0.8"/>
+                  <rect x="-4.5" y="0" width="9" height="11" rx="2" fill="#dc2626"/>
+                </g>
+                <g transform="translate(79, 22) rotate(-6)">
+                  <rect x="-4.5" y="0" width="9" height="62" rx="2.5" fill="url(#stickGrad)" stroke="#78350f" stroke-width="0.8"/>
+                  <rect x="-4.5" y="0" width="9" height="12" rx="2" fill="#b91c1c"/>
+                </g>
+                <g transform="translate(91, 18) rotate(2)">
+                  <rect x="-5" y="0" width="10" height="66" rx="2.5" fill="url(#stickGrad)" stroke="#78350f" stroke-width="0.8"/>
+                  <rect x="-5" y="0" width="10" height="13" rx="2" fill="#ef4444"/>
+                </g>
+                <g transform="translate(103, 25) rotate(9)">
+                  <rect x="-4.5" y="0" width="9" height="60" rx="2.5" fill="url(#stickGrad)" stroke="#78350f" stroke-width="0.8"/>
+                  <rect x="-4.5" y="0" width="9" height="11" rx="2" fill="#dc2626"/>
+                </g>
+                <g transform="translate(115, 34) rotate(17)">
+                  <rect x="-4.2" y="0" width="8.4" height="54" rx="2.5" fill="url(#stickGrad)" stroke="#78350f" stroke-width="0.8"/>
+                  <rect x="-4.2" y="0" width="8.4" height="10" rx="2" fill="#991b1b"/>
+                </g>
+              </g>
+
+              <!-- Mép trước của vành miệng ống đè lên gốc que để tạo chiều sâu 3D thật -->
+              <path d="M35 68 A55 15 0 0 0 145 68" fill="none" stroke="url(#goldRimGrad)" stroke-width="4.5"/>
+              <path d="M35 68 A55 15 0 0 0 145 68" fill="none" stroke="#fef08a" stroke-width="1.2" opacity="0.8"/>
+            </svg>
           </div>
         </div>
 
-        <button id="btnSpin10" onclick="lacQue10Lan()" class="mt-3 px-6 py-2.5 btn-gold-modern rounded-full text-xs tracking-wide shadow-lg flex items-center gap-1.5 transition">
+        <p class="text-[11px] text-amber-200/80 mb-3 tracking-wide animate-pulse">Chạm vào ống quẻ để lắc x1</p>
+
+        <button id="btnSpin10" onclick="lacQue10Lan()" class="mt-1 px-8 py-3 btn-gold-modern rounded-full text-xs tracking-wide shadow-lg flex items-center justify-center transition">
           <span>Lắc 10 Lần</span>
         </button>
       </div>
@@ -448,7 +565,6 @@ input, select, textarea {
         <h2 class="font-charm text-3xl font-bold text-tetGold mb-2.5 drop-shadow">Đổi Thưởng & Lượt Chơi</h2>
         <p class="text-xs text-amber-100/90 mb-4 text-center italic">Dùng nguyên liệu và bánh chưng để đổi lượt chơi hoặc quà giá trị</p>
 
-        <!-- KHUNG FLASH SALE -->
         <div id="flashSaleBox" class="hidden w-full flash-sale-banner rounded-2xl p-4 mb-4 text-center relative overflow-hidden">
           <div class="flex items-center justify-center gap-1.5 text-base font-heading font-extrabold text-tetGold tracking-wider uppercase drop-shadow">
             <i class="fa-solid fa-bolt text-amber-300 animate-pulse"></i>
@@ -836,7 +952,7 @@ let currentUser = JSON.parse(localStorage.getItem('tet_current_user') || 'null')
 // CẤU HÌNH THỜI GIAN HIỂN THỊ POPUP (00:00 18/12/2026 - 20:00 20/12/2026)
 const PROMO_POPUP_CONFIG = {
   startTime: new Date(2026, 11, 18, 0, 0, 0).getTime(),
-  endTime: new Date(2026, 11, 23, 23, 59, 59).getTime()
+  endTime: new Date(2026, 11, 20, 20, 0, 0).getTime()
 };
 
 function checkAndShowPromoPopup() {
@@ -1254,23 +1370,27 @@ function updateFlashSaleUI() {
 }
 
 window.addEventListener('DOMContentLoaded', () => {
-  checkAndShowPromoPopup();
-  if (currentUser) {
-    checkAndResetDailySpins();
-    showMainApp();
-    loadPublicTrades();
-    fetchRewardStats();
-  } else {
-    showAuthScreen();
+  try {
+    checkAndShowPromoPopup();
+    if (currentUser) {
+      checkAndResetDailySpins();
+      showMainApp();
+      loadPublicTrades();
+      fetchRewardStats();
+    } else {
+      showAuthScreen();
+    }
+    animateCanvas();
+    startCountdownTimer();
+    updateFlashSaleUI();
+    updatePeachCountdownUI();
+    setInterval(startCountdownTimer, 1000);
+    setInterval(updateFlashSaleUI, 1000);
+    setInterval(updatePeachCountdownUI, 1000);
+    setInterval(updateTradeCountdowns, 1000);
+  } catch (err) {
+    console.error("Lỗi khởi tạo:", err);
   }
-  animateCanvas();
-  startCountdownTimer();
-  updateFlashSaleUI();
-  updatePeachCountdownUI();
-  setInterval(startCountdownTimer, 1000);
-  setInterval(updateFlashSaleUI, 1000);
-  setInterval(updatePeachCountdownUI, 1000);
-  setInterval(updateTradeCountdowns, 1000);
 });
 
 function checkAndResetDailySpins() {
@@ -1292,7 +1412,7 @@ function normalizePhone(input) {
 }
 
 function startCountdownTimer() {
-  const targetDate = new Date(2026, 11, 22, 0, 40, 0).getTime();
+  const targetDate = new Date(2026, 11, 12, 0, 0, 0).getTime();
   const diff = targetDate - Date.now();
   const el = document.getElementById('countdownTimer');
   const lockEl = document.getElementById('lockCountdownText');
