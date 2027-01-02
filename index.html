@@ -1011,14 +1011,14 @@ const PEACH_EVENT_CONFIG = {
   bloomTime: new Date(2027, 1, 6, 0, 0, 0).getTime(),
   maxBuds: 70,
   milestones: [
-    { buds: 3,  spins: 5 },
+    { buds: 5,  spins: 5 },
     { buds: 10, spins: 10 },
     { buds: 20, spins: 15 },
     { buds: 30, spins: 20 },
     { buds: 40, spins: 25 },
     { buds: 50, spins: 30 },
-    { buds: 60, spins: 40 },
-    { buds: 70, spins: 50 }
+    { buds: 60, spins: 35 },
+    { buds: 70, spins: 40 }
   ]
 };
 
@@ -1643,7 +1643,7 @@ function switchTab(pageNumber) {
 let isShaking = false;
 function rollSingleIngredient() {
   const rand = Math.random();
-  if (rand < 0.03) return { key: 'thitBaChi', name: 'Thịt ba chỉ (Hiếm)', rare: true };
+  if (rand < 0.003) return { key: 'thitBaChi', name: 'Thịt ba chỉ (Hiếm)', rare: true };
   if (rand < 0.13) return { key: 'doXanh', name: 'Đỗ xanh', rare: false };
   if (rand < 0.32) return { key: 'dayLat', name: 'Dây lạt', rare: false };
   if (rand < 0.49) return { key: 'hatTieu', name: 'Hạt tiêu', rare: false };
