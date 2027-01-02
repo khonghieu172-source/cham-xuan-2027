@@ -227,7 +227,7 @@ input, select, textarea {
   </audio>
   <canvas id="canvasAmbience"></canvas>
 
-  <!-- POPUP ẢNH TRỰC TIẾP KHÔNG VIỀN (00:00 18/12/2026 - 20:00 01/01/2027) -->
+  <!-- POPUP ẢNH TRỰC TIẾP KHÔNG VIỀN (00:00 18/12/2026 - 20:00 20/12/2026) -->
   <div id="promoPopupModal" onclick="if(event.target === this) closePromoPopup()" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[100] hidden flex flex-col items-center justify-center p-4">
     <img src="https://files.catbox.moe/yhahkc.png" alt="Thông báo" class="max-w-[90vw] max-h-[75vh] object-contain animate-popup">
     <button onclick="closePromoPopup()" aria-label="Đóng popup" class="mt-4 w-10 h-10 rounded-full bg-white/20 hover:bg-white/35 border border-white/50 text-white flex items-center justify-center text-lg transition active:scale-95">
@@ -312,11 +312,7 @@ input, select, textarea {
 
     <!-- Khu vực nội dung các tab -->
     <div class="flex-1 px-4 py-5 mb-24 overflow-y-auto">
-      <!-- BANNER THÔNG BÁO ĐẾM NGƯỢC & KHÓA ĐỢT 1 (MẪU GIỐNG ẢNH) -->
-      <div id="wave1LockBanner" class="hidden w-full bg-[#640d14]/85 border border-tetGold/60 rounded-2xl px-4 py-3 mb-4 text-center shadow-lg">
-        <div id="wave1LockBannerText" class="text-xs text-amber-100 leading-relaxed font-medium"></div>
-      </div>
-
+      
       <!-- TAB 1: LẮC QUẺ -->
       <div id="page1" class="tab-page flex flex-col items-center">
         <h2 class="font-charm text-3xl font-bold text-tetGold mb-2.5 drop-shadow">Lắc Quẻ Nguyên Liệu</h2>
@@ -362,19 +358,26 @@ input, select, textarea {
                   <stop offset="0%" stop-color="#1a0204"/>
                   <stop offset="100%" stop-color="#4a070d"/>
                 </radialGradient>
+                <!-- Clip giữ phần dưới của các thẻ quẻ nằm gọn bên trong lòng miệng ống -->
                 <clipPath id="sticksInsideClip">
                   <path d="M40 0 L140 0 L140 66 A50 12 0 0 1 40 66 Z"/>
                 </clipPath>
               </defs>
 
               <ellipse cx="90" cy="222" rx="52" ry="9" fill="rgba(18, 0, 3, 0.55)"/>
+
+              <!-- Đế ống -->
               <path d="M40 206 C40 220, 140 220, 140 206 L136 196 L44 196 Z" fill="url(#goldRimGrad)" stroke="#5c2a00" stroke-width="1"/>
+              <!-- Thân ống -->
               <path d="M36 68 L42 200 C42 214, 138 214, 138 200 L144 68 Z" fill="url(#tubeRedGrad)" stroke="#ffd166" stroke-width="1.2"/>
+              <!-- Vệt bóng sáng thân ống -->
               <path d="M62 76 L66 196" stroke="rgba(255,255,255,0.22)" stroke-width="7" stroke-linecap="round"/>
               <path d="M74 78 L77 195" stroke="rgba(255,255,255,0.10)" stroke-width="3" stroke-linecap="round"/>
+              <!-- Đai vàng trang trí -->
               <path d="M38 92 Q90 102 142 92" fill="none" stroke="url(#goldRimGrad)" stroke-width="3.5"/>
               <path d="M41 182 Q90 192 139 182" fill="none" stroke="url(#goldRimGrad)" stroke-width="3.5"/>
 
+              <!-- Khung thoi chữ Lộc -->
               <g transform="translate(90, 139)">
                 <rect x="-31" y="-31" width="62" height="62" rx="10" transform="rotate(45)" fill="rgba(74,4,10,0.45)" stroke="url(#goldRimGrad)" stroke-width="2.6"/>
                 <rect x="-25" y="-25" width="50" height="50" rx="7" transform="rotate(45)" fill="none" stroke="#fef08a" stroke-width="0.9" opacity="0.7"/>
@@ -383,9 +386,11 @@ input, select, textarea {
               <circle cx="54" cy="139" r="2.2" fill="#fde047" opacity="0.85"/>
               <circle cx="126" cy="139" r="2.2" fill="#fde047" opacity="0.85"/>
 
+              <!-- Vành miệng ống & lòng ống tối -->
               <ellipse cx="90" cy="68" rx="55" ry="15" fill="url(#goldRimGrad)" stroke="#693400" stroke-width="1.2"/>
               <ellipse cx="90" cy="66" rx="48" ry="11" fill="url(#insideDarkGrad)"/>
 
+              <!-- Các thẻ quẻ tre cắm SÂU BÊN TRONG lòng miệng ống -->
               <g id="fortuneSticks" clip-path="url(#sticksInsideClip)">
                 <g transform="translate(65, 32) rotate(-14)">
                   <rect x="-4.5" y="0" width="9" height="56" rx="2.5" fill="url(#stickGrad)" stroke="#78350f" stroke-width="0.8"/>
@@ -409,6 +414,7 @@ input, select, textarea {
                 </g>
               </g>
 
+              <!-- Mép trước của vành miệng ống đè lên gốc que để tạo chiều sâu 3D thật -->
               <path d="M35 68 A55 15 0 0 0 145 68" fill="none" stroke="url(#goldRimGrad)" stroke-width="4.5"/>
               <path d="M35 68 A55 15 0 0 0 145 68" fill="none" stroke="#fef08a" stroke-width="1.2" opacity="0.8"/>
             </svg>
@@ -943,91 +949,7 @@ input, select, textarea {
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz9JFW4MTXOm7aWI-sZLMxw_zcKYPbJqTJxZAE5ILyvbyEL4k-pYtICGXJxqZrOOf1WHg/exec";
 let currentUser = JSON.parse(localStorage.getItem('tet_current_user') || 'null');
 
-// CẤU HÌNH KHÓA ĐỢT 1 & HẸN ĐỢT 2
-const WAVE1_LOCK_CONFIG = {
-  previewStart: new Date(2026, 11, 30, 0, 0, 0).getTime(), // Đếm ngược trước 2 ngày (00:00 30/12/2026)
-  lockOthersTime: new Date(2027, 0, 1, 0, 0, 0).getTime(), // 00:00 01/01/2027: Khóa mọi chức năng trừ đổi quà
-  lockRedeemTime: new Date(2027, 0, 2, 0, 0, 0).getTime()  // 00:00 02/01/2027: Khóa luôn đổi quà
-};
-
-function isOtherFeaturesLocked() {
-  return Date.now() >= WAVE1_LOCK_CONFIG.lockOthersTime;
-}
-
-function isRedeemLocked() {
-  return Date.now() >= WAVE1_LOCK_CONFIG.lockRedeemTime;
-}
-
-function formatHMS(diffMs) {
-  const totalSec = Math.max(0, Math.floor(diffMs / 1000));
-  const h = Math.floor(totalSec / 3600);
-  const m = Math.floor((totalSec % 3600) / 60);
-  const s = totalSec % 60;
-  const pad = n => n.toString().padStart(2, '0');
-  return `${pad(h)}:${pad(m)}:${pad(s)}`;
-}
-
-function updateWave1LockUI() {
-  const banner = document.getElementById('wave1LockBanner');
-  const bannerText = document.getElementById('wave1LockBannerText');
-  const now = Date.now();
-
-  if (banner && bannerText) {
-    if (now < WAVE1_LOCK_CONFIG.previewStart) {
-      banner.classList.add('hidden');
-    } else if (now < WAVE1_LOCK_CONFIG.lockOthersTime) {
-      const diff = WAVE1_LOCK_CONFIG.lockOthersTime - now;
-      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const s = Math.floor((diff % (1000 * 60)) / 1000);
-      const pad = n => n.toString().padStart(2, '0');
-      const timeStr = d > 0 ? `${d} ngày ${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(h)}:${pad(m)}:${pad(s)}`;
-      banner.classList.remove('hidden');
-      bannerText.innerHTML = `<i class="fa-solid fa-lock text-tetGold mr-1.5"></i> Đợt 1 sẽ khóa mọi chức năng (trừ đổi quà) sau: <b class="text-tetGold num-clean">${timeStr}</b>.`;
-    } else if (now < WAVE1_LOCK_CONFIG.lockRedeemTime) {
-      const diff = WAVE1_LOCK_CONFIG.lockRedeemTime - now;
-      banner.classList.remove('hidden');
-      bannerText.innerHTML = `<i class="fa-solid fa-lock text-tetGold mr-1.5"></i> Hệ thống đã khóa mọi chức năng trừ đổi quà do đã hết đợt 1. Đổi quà sẽ khóa sau: <b class="text-tetGold num-clean">${formatHMS(diff)}</b><br>Hẹn gặp bạn vào đợt 2 từ <b class="text-tetGold num-clean">05/01/2027</b>`;
-    } else {
-      banner.classList.remove('hidden');
-      bannerText.innerHTML = `<i class="fa-solid fa-lock text-tetGold mr-1.5"></i> Hệ thống đã khóa toàn bộ chức năng (kể cả đổi quà) do đã hết đợt 1.<br>Hẹn gặp bạn vào đợt 2 từ <b class="text-tetGold num-clean">05/01/2027</b>`;
-    }
-  }
-
-  // Làm mờ & vô hiệu hóa 4 tab khác khi >= 00:00 01/01/2027
-  const othersLocked = isOtherFeaturesLocked();
-  [1, 2, 5, 3].forEach(i => {
-    const btn = document.getElementById('navBtn' + i);
-    if (!btn) return;
-    if (othersLocked) {
-      btn.classList.add('opacity-35', 'pointer-events-none');
-    } else {
-      btn.classList.remove('opacity-35', 'pointer-events-none');
-    }
-  });
-
-  if (othersLocked && currentUser) {
-    const page4 = document.getElementById('page4');
-    if (page4 && page4.classList.contains('hidden')) {
-      switchTab(4);
-    }
-  }
-
-  // Làm mờ & vô hiệu hóa các nút đổi quà trong Tab 4 khi >= 00:00 02/01/2027
-  const redeemLocked = isRedeemLocked();
-  document.querySelectorAll('#page4 button[onclick^="redeemReward"]').forEach(btn => {
-    if (redeemLocked) {
-      btn.disabled = true;
-      btn.classList.add('opacity-40', 'cursor-not-allowed', 'grayscale');
-    } else {
-      btn.disabled = false;
-      btn.classList.remove('opacity-40', 'cursor-not-allowed', 'grayscale');
-    }
-  });
-}
-
-// CẤU HÌNH THỜI GIAN HIỂN THỊ POPUP (00:00 18/12/2026 - 20:00 01/01/2027)
+// CẤU HÌNH THỜI GIAN HIỂN THỊ POPUP (00:00 18/12/2026 - 20:00 20/12/2026)
 const PROMO_POPUP_CONFIG = {
   startTime: new Date(2026, 11, 18, 0, 0, 0).getTime(),
   endTime: new Date(2027, 0, 1, 20, 0, 0).getTime()
@@ -1064,13 +986,14 @@ const REWARD_CONFIG = {
 };
 
 const FLASH_SALE_CONFIG = {
-  scheduleLabel: "20:00 - 20:30 ngày 31/12/2026",
+  scheduleLabel: "20:00 - 20:30 ngày 25/12/2026",
   previewDaysBefore: 5,
-  startTime: new Date(2026, 11, 31, 20, 0, 0).getTime(),
-  endTime: new Date(2026, 11, 31, 20, 30, 0).getTime(),
+  startTime: new Date(2026, 11, 25, 20, 0, 0).getTime(),
+  endTime: new Date(2026, 11, 25, 20, 30, 0).getTime(),
   items: {
-    cash_999:   { saleBanh: 5,  maxSaleStock: 20 },
-    cash_2027:  { saleBanh: 10, maxSaleStock: 10 },
+    cash_999:   { saleBanh: 5,  maxSaleStock: 10 },
+    cash_2027:  { saleBanh: 10, maxSaleStock: 5 },
+    // cash_10000: { saleBanh: 45, maxSaleStock: 1 },
   }
 };
 
@@ -1084,8 +1007,8 @@ function isFlashSaleActive() {
 
 const PEACH_EVENT_CONFIG = {
   startTime: new Date(2026, 11, 9, 0, 0, 0).getTime(),
-  endCareTime: new Date(2027, 0, 1, 0, 0, 0).getTime(),
-  bloomTime: new Date(2027, 0, 1, 0, 0, 0).getTime(),
+  endCareTime: new Date(2027, 0, 3, 0, 0, 0).getTime(),
+  bloomTime: new Date(2027, 0, 3, 0, 0, 0).getTime(),
   maxBuds: 70,
   milestones: [
     { buds: 3,  spins: 5 },
@@ -1316,10 +1239,6 @@ function updatePeachCareUI() {
 
 let isWateringPeach = false;
 function waterPeachTree() {
-  if (isOtherFeaturesLocked()) {
-    showAlert("Chức Năng Đã Khóa", "Hệ thống đã khóa mọi chức năng trừ đổi quà do đã hết đợt 1.<br>Hẹn gặp bạn vào đợt 2 từ <b>05/01/2027</b>.", false);
-    return;
-  }
   if (isWateringPeach || !currentUser) return;
   if (isPeachCareClosed()) {
     showAlert("Đã Đóng Tưới Nước", "Thời gian tưới nước chăm đào (<b>09/12/2026 - 02/01/2027</b>) đã kết thúc và hoa đào đã bung nở rực rỡ chào năm mới <b>03/01/2027</b>!", false);
@@ -1368,10 +1287,6 @@ function waterPeachTree() {
 }
 
 function claimPeachMilestone(targetBuds) {
-  if (isOtherFeaturesLocked()) {
-    showAlert("Chức Năng Đã Khóa", "Hệ thống đã khóa mọi chức năng trừ đổi quà do đã hết đợt 1.<br>Hẹn gặp bạn vào đợt 2 từ <b>05/01/2027</b>.", false);
-    return;
-  }
   if (!currentUser) return;
   const peach = ensurePeachData();
   const milestone = PEACH_EVENT_CONFIG.milestones.find(m => m.buds === targetBuds);
@@ -1469,11 +1384,9 @@ window.addEventListener('DOMContentLoaded', () => {
     startCountdownTimer();
     updateFlashSaleUI();
     updatePeachCountdownUI();
-    updateWave1LockUI();
     setInterval(startCountdownTimer, 1000);
     setInterval(updateFlashSaleUI, 1000);
     setInterval(updatePeachCountdownUI, 1000);
-    setInterval(updateWave1LockUI, 1000);
     setInterval(updateTradeCountdowns, 1000);
   } catch (err) {
     console.error("Lỗi khởi tạo:", err);
@@ -1663,7 +1576,7 @@ function showMainApp() {
   updateUserDataUI();
   updateFlashSaleUI();
   updatePeachCareUI();
-  switchTab(isOtherFeaturesLocked() ? 4 : 1);
+  switchTab(1);
 }
 
 function updateUserDataUI() {
@@ -1706,10 +1619,6 @@ function updateUserDataUI() {
 }
 
 function switchTab(pageNumber) {
-  if (isOtherFeaturesLocked() && pageNumber !== 4) {
-    showAlert("Đã Hết Đợt 1", "Hệ thống đã khóa mọi chức năng trừ đổi quà do đã hết đợt 1.<br>Hẹn gặp bạn vào đợt 2 từ <b>05/01/2027</b>.", false);
-    pageNumber = 4;
-  }
   for (let i = 1; i <= 5; i++) {
     const page = document.getElementById('page' + i);
     const btn = document.getElementById('navBtn' + i);
@@ -1729,7 +1638,6 @@ function switchTab(pageNumber) {
         : "flex flex-col items-center text-amber-200/70 flex-1 transition";
     }
   }
-  updateWave1LockUI();
 }
 
 let isShaking = false;
@@ -1744,10 +1652,6 @@ function rollSingleIngredient() {
 }
 
 function lacQueNguyenLieu() {
-  if (isOtherFeaturesLocked()) {
-    showAlert("Chức Năng Đã Khóa", "Hệ thống đã khóa mọi chức năng trừ đổi quà do đã hết đợt 1.<br>Hẹn gặp bạn vào đợt 2 từ <b>05/01/2027</b>.", false);
-    return;
-  }
   if (isShaking || !currentUser) return;
   checkAndResetDailySpins();
   if (currentUser.freeSpins <= 0) {
@@ -1799,10 +1703,6 @@ function lacQueNguyenLieu() {
 }
 
 function lacQue10Lan() {
-  if (isOtherFeaturesLocked()) {
-    showAlert("Chức Năng Đã Khóa", "Hệ thống đã khóa mọi chức năng trừ đổi quà do đã hết đợt 1.<br>Hẹn gặp bạn vào đợt 2 từ <b>05/01/2027</b>.", false);
-    return;
-  }
   if (isShaking || !currentUser) return;
   checkAndResetDailySpins();
   if (currentUser.freeSpins < 10) {
@@ -1865,10 +1765,6 @@ function lacQue10Lan() {
 
 let isCooking = false;
 async function nauBanhChung() {
-  if (isOtherFeaturesLocked()) {
-    showAlert("Chức Năng Đã Khóa", "Hệ thống đã khóa mọi chức năng trừ đổi quà do đã hết đợt 1.<br>Hẹn gặp bạn vào đợt 2 từ <b>05/01/2027</b>.", false);
-    return;
-  }
   if (isCooking) return;
   const inv = currentUser.inventory || {};
   if ((inv.laDong || 0) < 4 || (inv.dayLat || 0) < 2 || (inv.gaoNep || 0) < 2 || (inv.doXanh || 0) < 1 || (inv.thitBaChi || 0) < 1 || (inv.hatTieu || 0) < 1) {
@@ -1906,10 +1802,6 @@ async function nauBanhChung() {
 }
 
 async function createTradeOffer() {
-  if (isOtherFeaturesLocked()) {
-    showAlert("Chức Năng Đã Khóa", "Hệ thống đã khóa mọi chức năng trừ đổi quà do đã hết đợt 1.<br>Hẹn gặp bạn vào đợt 2 từ <b>05/01/2027</b>.", false);
-    return;
-  }
   const need = document.getElementById('tradeNeed').value;
   const give = document.getElementById('tradeGive').value;
   const giveKey = getIngredientKeyByName(give);
@@ -2033,10 +1925,6 @@ function updateTradeCountdowns() {
 }
 
 function confirmExecuteTrade(code, needItem, giveItem, expiryTs) {
-  if (isOtherFeaturesLocked()) {
-    showAlert("Chức Năng Đã Khóa", "Hệ thống đã khóa mọi chức năng trừ đổi quà do đã hết đợt 1.<br>Hẹn gặp bạn vào đợt 2 từ <b>05/01/2027</b>.", false);
-    return;
-  }
   if (expiryTs && Date.now() >= Number(expiryTs)) {
     showAlert("Yêu Cầu Đã Hết Hạn", "Yêu cầu trao đổi này đã quá thời hạn 24 giờ nên không thể thực hiện giao dịch!", false);
     loadPublicTrades();
@@ -2096,10 +1984,6 @@ async function executeDeleteTrade(code) {
 }
 
 async function executeTradeByCode() {
-  if (isOtherFeaturesLocked()) {
-    showAlert("Chức Năng Đã Khóa", "Hệ thống đã khóa mọi chức năng trừ đổi quà do đã hết đợt 1.<br>Hẹn gặp bạn vào đợt 2 từ <b>05/01/2027</b>.", false);
-    return;
-  }
   const code = document.getElementById('inputTradeCode').value.trim().toUpperCase();
   if (code.length !== 6) {
     showAlert("Mã Không Hợp Lệ", "Mã đổi phải gồm đúng 6 ký tự!", false);
@@ -2140,10 +2024,6 @@ async function fetchRewardStats() {
 }
 
 async function redeemReward(type) {
-  if (isRedeemLocked()) {
-    showAlert("Đã Khóa Đổi Quà", "Chức năng đổi quà đợt 1 đã khóa từ <b>00:00 ngày 02/01/2027</b>.<br>Hẹn gặp bạn vào đợt 2 từ <b>05/01/2027</b>.", false);
-    return;
-  }
   const inv = currentUser.inventory || {};
   let errorMsg = "", confirmText = "", successMsg = "", requiredBanhCost = 0, usedFlashSale = false;
   if (type === 'spin_laDong') {
